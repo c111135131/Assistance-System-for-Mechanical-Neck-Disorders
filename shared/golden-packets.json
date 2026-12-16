@@ -1,0 +1,85 @@
+{
+  "_comment": "BLE pose packet golden vectors (docs/ble-protocol.md). Used by firmware/test/test_packet and web/src/devices/ble/protocol.test.ts. q is the float input; qInt is the Q14 encoding; hex is the 16-byte packet.",
+  "packets": [
+    {
+      "name": "identity",
+      "version": 1,
+      "flags": 3,
+      "seq": 4660,
+      "tMs": 74565,
+      "q": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "qInt": [
+        16384,
+        0,
+        0,
+        0
+      ],
+      "hex": "01033412452301000040000000000000"
+    },
+    {
+      "name": "yaw90",
+      "version": 1,
+      "flags": 2,
+      "seq": 1,
+      "tMs": 1000,
+      "q": [
+        0.7071067811865476,
+        0,
+        0,
+        0.7071067811865476
+      ],
+      "qInt": [
+        11585,
+        0,
+        0,
+        11585
+      ],
+      "hex": "01020100e8030000412d00000000412d"
+    },
+    {
+      "name": "negatives_and_wrap",
+      "version": 1,
+      "flags": 12,
+      "seq": 65535,
+      "tMs": 4294967295,
+      "q": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "qInt": [
+        8192,
+        -8192,
+        8192,
+        -8192
+      ],
+      "hex": "010cffffffffffff002000e0002000e0"
+    },
+    {
+      "name": "minus_one_w",
+      "version": 1,
+      "flags": 1,
+      "seq": 0,
+      "tMs": 0,
+      "q": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "qInt": [
+        -16384,
+        0,
+        0,
+        0
+      ],
+      "hex": "010100000000000000c0000000000000"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="980" viewBox="0 0 1000 980" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','WenQuanYi Micro Hei',sans-serif">
+<title>配戴側視圖</title><desc>從受試者右側看。頭帶繞過前額與後腦枕外隆凸，感測板在後腦，USB 線綁在頭帶上、留鬆弛環、夾在衣領。示意，尺寸依實際。</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2457a6"/></marker><marker id="arrInk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/></marker></defs>
+<rect width="1000" height="980" fill="#ffffff"/>
+<text x="30.0" y="40.0" font-size="22" fill="#1f2933" text-anchor="start" font-weight="bold" >配戴側視圖（示意、尺寸依實際；約 1 cm = 20 px）</text>
+<text x="30.0" y="66.0" font-size="15" fill="#52606d" text-anchor="start" font-weight="normal" >從受試者右側看。頭圍約 55 cm 的成人，頭長（眉間到後腦）約 19–20 cm。</text>
+<path d="M200.0,870.0 C220.0,800.0 310.0,770.0 396.0,758.0 L614.0,762.0 C700.0,774.0 770.0,810.0 800.0,870.0 Z" fill="#dbe7f3" stroke="#1f2933" stroke-width="1.6"/>
+<path d="M382.0,750.0 C450.0,778.0 550.0,780.0 626.0,756.0" fill="none" stroke="#5b7da8" stroke-width="5"/>
+<clipPath id="headClip"><path d="M398.0,754.0 C390.0,670.0 382.0,590.0 374.0,534.0 C358.0,498.0 342.0,466.0 338.0,424.0 C328.0,390.0 328.0,362.0 334.0,338.0 C358.0,220.0 440.0,158.0 522.0,156.0 C614.0,158.0 694.0,222.0 712.0,298.0 C720.0,330.0 722.0,354.0 718.0,378.0 C716.0,386.0 714.0,390.0 716.0,398.0 L750.0,462.0 C752.0,468.0 742.0,476.0 728.0,476.0 C734.0,490.0 736.0,506.0 730.0,516.0 C726.0,526.0 728.0,536.0 730.0,544.0 C732.0,562.0 728.0,598.0 706.0,618.0 C682.0,638.0 650.0,638.0 626.0,634.0 C614.0,678.0 616.0,722.0 622.0,758.0 Z"/></clipPath>
+<path d="M398.0,754.0 C390.0,670.0 382.0,590.0 374.0,534.0 C358.0,498.0 342.0,466.0 338.0,424.0 C328.0,390.0 328.0,362.0 334.0,338.0 C358.0,220.0 440.0,158.0 522.0,156.0 C614.0,158.0 694.0,222.0 712.0,298.0 C720.0,330.0 722.0,354.0 718.0,378.0 C716.0,386.0 714.0,390.0 716.0,398.0 L750.0,462.0 C752.0,468.0 742.0,476.0 728.0,476.0 C734.0,490.0 736.0,506.0 730.0,516.0 C726.0,526.0 728.0,536.0 730.0,544.0 C732.0,562.0 728.0,598.0 706.0,618.0 C682.0,638.0 650.0,638.0 626.0,634.0 C614.0,678.0 616.0,722.0 622.0,758.0 Z" fill="#f6e3d3" stroke="#1f2933" stroke-width="2"/>
+<path d="M668.0,402.0 q12.0,-10.0 28.0,0" fill="none" stroke="#1f2933" stroke-width="1.6"/>
+<ellipse cx="514.0" cy="442.0" rx="30.0" ry="58.0" transform="rotate(12 514.0 442.0)" fill="#efcdb4" stroke="#1f2933" stroke-width="1.4"/>
+<path d="M310.0,374.0 L750.0,268.0 L750.0,368.0 L310.0,474.0 Z" fill="#3a7d44" opacity="0.88" clip-path="url(#headClip)"/>
+<text x="586.0" y="338.0" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold" transform="rotate(-13.3 586.0 333.0)">彈性運動頭帶（寬 4–6 cm）</text>
+<circle cx="338.4" cy="424.0" r="4.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.2"/>
+<rect x="315.0" y="394.0" width="18.0" height="60.0" rx="3.0" fill="#2f3e4e" stroke="#111" stroke-width="1.4" />
+<rect x="308.0" y="415.0" width="9.0" height="18.0" rx="2.0" fill="#a9b4bf" stroke="#444" stroke-width="1" />
+<path d="M311.0,424.0 C318.0,452.0 358.0,460.0 402.0,454.0 C442.0,462.0 462.0,494.0 458.0,534.0 C454.0,578.0 442.0,610.0 438.0,642.0 C434.0,682.0 394.0,698.0 398.0,668.0 C402.0,642.0 462.0,654.0 442.0,698.0 C430.0,722.0 424.0,742.0 428.0,762.0 C438.0,802.0 502.0,838.0 580.0,870.0" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M580.0,870.0 L634.0,890.0" stroke="#111827" stroke-width="3.2" marker-end="url(#arrInk)"/>
+<text x="646.0" y="895.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >接電腦 USB（線長 1 m 以上）</text>
+<rect x="394.0" y="442.0" width="18.0" height="30.0" rx="3.0" fill="#f59e0b" stroke="#7c4a03" stroke-width="1.2" />
+<rect x="414.0" y="750.0" width="30.0" height="22.0" rx="3.0" fill="#9ca3af" stroke="#374151" stroke-width="1.4" />
+<line x1="268.0" y1="285.0" x2="315.0" y2="398.0" stroke="#52606d" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="315.0" cy="398.0" r="2.5" fill="#52606d" stroke="#52606d" stroke-width="0.5"/>
+<text x="262.0" y="290.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="bold" >感測板 50 × 30 mm</text>
+<text x="262.0" y="309.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >XIAO＋GY-521，約 12 g</text>
+<text x="262.0" y="328.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >USB-C 朝右耳</text>
+<line x1="268.0" y1="373.0" x2="338.4" y2="424.0" stroke="#52606d" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="338.4" cy="424.0" r="2.5" fill="#52606d" stroke="#52606d" stroke-width="0.5"/>
+<text x="262.0" y="378.0" font-size="14" fill="#b91c1c" text-anchor="end" font-weight="bold" >枕外隆凸</text>
+<text x="262.0" y="397.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >後腦中間最突出的骨頭</text>
+<text x="262.0" y="416.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >頭帶後方壓在這裡、繫緊</text>
+<line x1="268.0" y1="473.0" x2="402.0" y2="442.0" stroke="#52606d" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="402.0" cy="442.0" r="2.5" fill="#52606d" stroke="#52606d" stroke-width="0.5"/>
+<text x="262.0" y="478.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="bold" >束線魔鬼氈</text>
+<text x="262.0" y="497.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >把線綁在頭帶上：線被拉到</text>
+<text x="262.0" y="516.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >時受力的是頭帶，不是感測板</text>
+<line x1="268.0" y1="637.0" x2="414.0" y2="670.0" stroke="#52606d" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="414.0" cy="670.0" r="2.5" fill="#52606d" stroke="#52606d" stroke-width="0.5"/>
+<text x="262.0" y="642.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="bold" >鬆弛環（約 10 cm）</text>
+<text x="262.0" y="661.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >轉頭、低頭、抬頭時</text>
+<text x="262.0" y="680.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >線不會被拉直</text>
+<line x1="268.0" y1="749.0" x2="414.0" y2="740.0" stroke="#52606d" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="414.0" cy="740.0" r="2.5" fill="#52606d" stroke="#52606d" stroke-width="0.5"/>
+<text x="262.0" y="754.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="bold" >衣領夾</text>
+<text x="262.0" y="773.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >長尾夾或曬衣夾，</text>
+<text x="262.0" y="792.0" font-size="13" fill="#52606d" text-anchor="end" font-weight="normal" >把線夾在衣領後方</text>
+<line x1="330.0" y1="170.0" x2="330.0" y2="118.0" stroke="#2457a6" stroke-width="0.8" />
+<line x1="720.0" y1="170.0" x2="720.0" y2="118.0" stroke="#2457a6" stroke-width="0.8" />
+<line x1="330.0" y1="122.0" x2="720.0" y2="122.0" stroke="#2457a6" stroke-width="1.1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="525.0" y="116.0" font-size="14" fill="#2457a6" text-anchor="middle" font-weight="normal" >頭長約 19–20 cm（頭圍約 55 cm）</text>
+<line x1="722.0" y1="268.0" x2="782.0" y2="268.0" stroke="#2457a6" stroke-width="0.8" />
+<line x1="722.0" y1="368.0" x2="782.0" y2="368.0" stroke="#2457a6" stroke-width="0.8" />
+<line x1="778.0" y1="268.0" x2="778.0" y2="368.0" stroke="#2457a6" stroke-width="1.1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="786.0" y="323.0" font-size="14" fill="#2457a6" text-anchor="start" font-weight="normal" >4–6 cm</text>
+<rect x="830.0" y="930.0" width="20.0" height="8.0" rx="0.0" fill="#1f2933" stroke="#1f2933" stroke-width="1" />
+<rect x="850.0" y="930.0" width="20.0" height="8.0" rx="0.0" fill="#ffffff" stroke="#1f2933" stroke-width="1" />
+<rect x="870.0" y="930.0" width="20.0" height="8.0" rx="0.0" fill="#1f2933" stroke="#1f2933" stroke-width="1" />
+<rect x="890.0" y="930.0" width="20.0" height="8.0" rx="0.0" fill="#ffffff" stroke="#1f2933" stroke-width="1" />
+<rect x="910.0" y="930.0" width="20.0" height="8.0" rx="0.0" fill="#1f2933" stroke="#1f2933" stroke-width="1" />
+<text x="830.0" y="954.0" font-size="12" fill="#1f2933" text-anchor="middle" font-weight="normal" >0</text>
+<text x="930.0" y="954.0" font-size="12" fill="#1f2933" text-anchor="middle" font-weight="normal" >5 cm</text>
+<text x="30.0" y="946.0" font-size="13" fill="#52606d" text-anchor="start" font-weight="normal" >示意圖：只有頭長、頭帶寬、感測板大小照比例畫；頭形、線的走法依實際調整。</text>
+</svg>
