@@ -28,32 +28,38 @@
 
 ## 快速開始
 
-需要 **Node.js 22.18 以上**（建議 24，伺服器用到內建的 SQLite 與 TypeScript 執行）、電腦版 Chrome 或 Edge。
-
-**開發時**（改程式會自動更新）：開兩個終端機
+請安裝 **Node.js 24**，使用電腦版 Chrome 或 Edge。下載並解壓整個儲存庫，或執行以下指令。
 
 ```bash
-# 終端機 1：本機伺服器（資料庫 + API，http://localhost:3000）
-cd server
-npm install
-npm start
+git clone https://github.com/c111135131/Assistance-System-for-Mechanical-Neck-Disorders.git
+cd Assistance-System-for-Mechanical-Neck-Disorders
+```
 
-# 終端機 2：網頁開發伺服器（http://localhost:5173，/api 會轉給上面的伺服器）
+### Windows 一鍵啟動
+
+雙擊 [web/Start-Motion.cmd](web/Start-Motion.cmd)。首次執行需要網路安裝套件，之後會建置前端並啟動本機伺服器。看到啟動訊息後開啟 <http://127.0.0.1:3001/>。使用期間請保留終端機，結束時按 Ctrl+C。
+
+每台電腦會自行建立空白 SQLite 資料庫，GitHub 不含任何使用者紀錄。無需安裝其他資料庫軟體或設定 API 金鑰。若要備份，先關閉伺服器再複製 server/data。不要將資料庫或 .env 加入版本控制。
+
+### 手動啟動與開發
+
+從專案根目錄執行下列指令。首次請在 server 資料夾建立 .env，填入下方兩行。若已有 .env，只需確認這兩個值，保留其他設定。後端未指定埠時預設使用 3000，整合版與 Vite 代理使用 3001。
+
+```dotenv
+HOST=127.0.0.1
+PORT=3001
+```
+
+```bash
 cd web
 npm install
-npm run dev
+npm run build -- --emptyOutDir=false
+cd ../server
+npm install
+npm start
 ```
 
-用 Chrome 開 <http://localhost:5173>。
-
-**正式使用**（只開一個伺服器）：
-
-```bash
-cd web && npm install && npm run build
-cd ../server && npm install && npm start
-```
-
-然後開 <http://localhost:3000>。
+日常啟動只需在 server 執行 npm start。開發前端時保持後端運作，另開終端機在 web 執行 npm run dev，開啟 <http://localhost:5173/>。只想試用展示資料，可改在 web 執行 npm run dev -- --mode demo --host 127.0.0.1 --port 5183，重新整理即重設。詳見 [前端操作手冊](web/README.md) 和 [語音設定](web/VOICE.md)。
 
 第一次使用：在「你是誰？」頁新增自己的名字（不需要密碼）→ 閱讀並同意 → 到「裝置」頁選一種頭部角度來源：
 
@@ -67,7 +73,7 @@ cd ../server && npm install && npm start
 ## AI 復健教練（選用）
 
 1. 到 [Google AI Studio](https://aistudio.google.com/) 申請免費的 Gemini API 金鑰。
-2. 把 `server/.env.example` 複製成 `server/.env`，填入 `GEMINI_API_KEY`（模型預設 `gemini-3.5-flash-lite`）。
+2. 在 `server/.env` 保留 PORT=3001，依照 `server/.env.example` 填入 `GEMINI_API_KEY`（模型預設 `gemini-3.5-flash-lite`）。
 3. 重新啟動伺服器，啟動訊息會顯示「AI 教練：Gemini（…）」。
 
 金鑰只放在伺服器，網頁拿不到。系統只把去識別化的統計數字送給 Gemini；免費層送出的內容可能被 Google 用來改善產品。沒有設定金鑰、額度用完或連不上時，AI 教練自動改用「離線摘要」。
@@ -83,6 +89,7 @@ cd ../server && npm install && npm start
 | `npm test`（`web/`） | 網頁單元測試（角度數學、篩檢流程、計分、難度、遊戲路徑、資料層、AI 護欄與伺服器代理、BLE 封包） | — |
 | `npm run build`（`web/`） | 型別檢查與正式建置 | — |
 | `npm test`（`server/`） | 伺服器 API 測試（使用者、篩檢、訓練、欄位檢查、交易、刪除、Gemini 代理、資料庫持久化） | — |
+| `node scripts/band-api.mjs`（`web/`） | 模擬藍牙封包，連接 Express 及記憶體 SQLite 驗證儲存、校正與帳號隔離 | 先建置前端、安裝後端依賴與 Chrome |
 | `npm run test:e2e`（`web/`） | 端對端：啟動本機伺服器（暫存資料庫）、用模擬來源走完篩檢與一局遊戲、確認資料寫進 SQLite | 先 `npm run build`、`npx playwright install chromium` |
 | `npm run sim:budget`（`web/`） | 採購前模擬：虛擬頭帶跑真正的量測程式，結果寫到 `docs/hardware/sim/`（約 15–25 分鐘） | — |
 | `pio test -e native`（`firmware/`） | 韌體封包與電量換算 | PlatformIO |

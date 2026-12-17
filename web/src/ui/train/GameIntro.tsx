@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import {SilkCover} from './SilkCover';
+import {FlowHead} from '../FlowHead';
+import {VoiceControls} from '../../voice/Controls';
 import { GAME_INFO } from '../../games/gameInfo';
 import type { GameId } from '../../games/types';
 import type { SkinTier } from '../../data/types';
 import { SKINS, SKIN_TIERS } from '../../games/skins';
 import type { GraphicsMode } from '../../games/three/graphicsQuality';
-import { useSettings } from '../../state/settings';
-import { speak, unlockAudio } from '../feedback';
 import { TrainingInput } from './TrainingInput';
 import { SkinSwatch } from '../components/SkinCollection';
 
@@ -21,20 +21,15 @@ export function GameIntro({ game, graphicsMode, onGraphicsModeChange, skin, skin
   onContinue: () => void;
 }) {
   const info = GAME_INFO[game];
-  const voice = useSettings((s) => s.voice);
   const narration = `${info.name}。${info.instructions.join('。')}。`;
-
-  useEffect(() => {
-    speak(narration, { useDefaultVoice: true });
-    return () => window.speechSynthesis?.cancel();
-  }, [narration, voice]);
 
   return (
     <section className="card game-intro game-theme" data-game={game} aria-labelledby="game-intro-title">
-      <img className="game-intro-art" src={info.artwork} alt="" />
+      <div className="tutorial"><SilkCover game={game} intro/><details><summary>查看動作示範</summary><FlowHead mode={game}/></details></div>
       <div className="game-intro-content">
         <h2 id="game-intro-title">{info.name}</h2>
         <p className="muted">{info.exercise}</p>
+        <VoiceControls text={narration} auto/>
         <ol>
           {info.instructions.map((instruction) => <li key={instruction}>{instruction}</li>)}
         </ol>
@@ -61,16 +56,6 @@ export function GameIntro({ game, graphicsMode, onGraphicsModeChange, skin, skin
         </div>
         {skinError && <p className="alert warn small" role="alert">{skinError}</p>}
         <TrainingInput sideCamera={info.needsPostureCamera} onContinue={onContinue} locked={skinPending} />
-        <div className="row">
-          {voice && (
-            <button className="btn" onClick={() => {
-              unlockAudio();
-              speak(narration, { useDefaultVoice: true });
-            }}>
-              重播語音
-            </button>
-          )}
-        </div>
       </div>
     </section>
   );

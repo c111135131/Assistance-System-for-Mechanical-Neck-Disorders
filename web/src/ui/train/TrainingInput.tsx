@@ -59,7 +59,7 @@ export function TrainingInput({ sideCamera, onContinue, locked = false }: { side
       </details>
       {busy && <p className="muted small" role="status">正在切換輸入來源…</p>}
       {error && <p className="alert warn small" role="alert">{error}</p>}
-      <button className="btn primary big" disabled={locked || busy || (!sideCamera && !ready)} onClick={onContinue}>開始前檢查</button>
+      <button className="btn primary big" disabled={locked || busy || (!sideCamera && status.state !== 'streaming')} onClick={onContinue}>開始前檢查</button>
     </>
   );
 }

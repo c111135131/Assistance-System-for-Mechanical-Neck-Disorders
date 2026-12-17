@@ -47,6 +47,11 @@ export class BleHeadbandSource implements HeadPoseSource {
   private statsTimer: ReturnType<typeof setInterval> | null = null;
   private writeQueue: Promise<void> = Promise.resolve();
   private imuFault = false;
+  private lastPacket = -Infinity;
+  private waiting = true;
+  private waitingSince = 0;
+  constructor(private prepare?: (src: BleHeadbandSource) => Promise<void>) {}
+
 
   get label(): string {
     return this.device?.name ? `IMU 頭帶（${this.device.name}）` : 'IMU 頭帶（藍牙）';
@@ -68,11 +73,19 @@ export class BleHeadbandSource implements HeadPoseSource {
       }
       this.device.addEventListener('gattserverdisconnected', this.onDisconnected);
     }
-    await this.connectGatt();
+    try {
+      await this.connectGatt();
+    } catch (error) {
+      await this.disconnect();
+      this.status.emit({state:'error',detail:'頭帶連線失敗，請確認電源、韌體及藍牙後重試。'});
+      throw error;
+    }
   }
 
   async disconnect(): Promise<void> {
     this.userDisconnect = true;
+    this.pose?.removeEventListener('characteristicvaluechanged',this.onPose);
+    this.device?.removeEventListener('gattserverdisconnected',this.onDisconnected);
     if (this.statsTimer) clearInterval(this.statsTimer);
     this.statsTimer = null;
     if (this.device?.gatt?.connected) {
@@ -83,6 +96,7 @@ export class BleHeadbandSource implements HeadPoseSource {
       }
       this.device.gatt.disconnect();
     }
+    this.pose=null;this.control=null;this.device=null;
     this.status.emit({ state: 'idle' });
   }
 
@@ -134,14 +148,25 @@ export class BleHeadbandSource implements HeadPoseSource {
     } catch {
       this.info = null;
     }
+    if (this.info && this.info.proto !== 1) throw new Error('頭帶韌體協定不相容，請確認韌體版本。');
     await this.setupBattery(server);
+    if(this.prepare){
+      await this.prepare(this);
+      this.prepare=undefined;
+    }
+    if(this.userDisconnect||!server.connected)throw new Error('頭帶已中斷連線');
+    this.waiting=true;
+    this.waitingSince=performance.now();
+    this.imuFault=false;
+    this.lastPacket=-Infinity;
+    this.loss.reset();
+    this.hzWindow=[];
+    this.status.emit({state:'connecting',detail:'等待頭帶傳送有效姿態…'});
     this.pose.addEventListener('characteristicvaluechanged', this.onPose);
     await this.pose.startNotifications();
     await this.write(commands.stream(true));
-    this.loss.reset();
-    this.hzWindow = [];
     this.statsTimer ??= setInterval(() => this.emitStats(), 1000);
-    this.status.emit({ state: 'streaming', battery: this.battery });
+
   }
 
   private async setupBattery(server: BluetoothRemoteGATTServer): Promise<void> {
@@ -180,17 +205,23 @@ export class BleHeadbandSource implements HeadPoseSource {
       }
       return;
     }
-    if (this.imuFault) {
-      this.imuFault = false;
-      this.status.emit({ state: 'streaming' });
-    }
+    if (Math.abs(Math.hypot(...p.q)-1)>.02) return;
+    const first=this.waiting||this.imuFault;
+    this.lastPacket=tLocal;
+    this.waiting=false;
+    this.imuFault=false;
     // Q14 解碼後長度不是剛好 1，先正規化再交給後面的計算
     this.samples.emit({ tDevice: p.tMs, tLocal, q: normalize(p.q), quality: p.accuracy / 3, seq: p.seq });
+    if(first)this.status.emit({state:"streaming",battery:this.battery});
   };
 
   private emitStats(): void {
     if (this.imuFault) return;
     const now = performance.now();
+    if(this.waiting && now-this.waitingSince>5000){
+      this.status.emit({state:'error',detail:'未收到有效姿態，請確認感測器、韌體與電源後重新連線。'});
+    }
+    if(now-this.lastPacket>500)return;
     this.hzWindow = this.hzWindow.filter((t) => t > now - 1000);
     this.status.emit({ state: 'streaming', hz: this.hzWindow.length, lossPct: this.loss.lossPct(), battery: this.battery });
   }

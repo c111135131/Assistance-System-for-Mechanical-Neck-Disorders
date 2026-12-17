@@ -1,3 +1,5 @@
+import {useConfirm} from '../components/Confirm';
+import {Link} from 'react-router-dom';
 // 進度頁：等級與連續天數、篩檢趨勢（只比較同一量測來源）、訓練趨勢、AI 教練、匯出 CSV、刪除紀錄。
 import { useEffect, useMemo, useState } from 'react';
 import type { SourceKind } from '../../core/pose/types';
@@ -25,19 +27,23 @@ const avg = (...v: (number | null | undefined)[]) => {
 };
 
 export function ProgressPage() {
-  const { data, error, loading, reload } = useUserData(60, true);
+  const {confirm,modal}=useConfirm();
+  const { data, error, loading, reload,limited } = useUserData(60, true);
+  const [range,period]=useState(0);
+  const [failure,fail]=useState('');
   const [screenings, setScreenings] = useState<ScreeningRecord[]>([]);
   const [source, setSource] = useState<SourceKind | null>(null);
   const { cvaCutoffDeg, jpeCutoffDeg } = useSettings();
 
   useEffect(() => {
     if (!data) return;
+    fail('');
     void getRepo()
       .listScreenings(data.uid, 30)
       .then((list) => {
         setScreenings(list);
         setSource((s) => s ?? list[0]?.source ?? null);
-      });
+      }).catch(()=>fail('無法讀取篩檢紀錄，請重試。'));
   }, [data]);
 
   const sources = useMemo(() => [...new Set(screenings.map((s) => s.source))], [screenings]);
@@ -45,14 +51,18 @@ export function ProgressPage() {
   const sameSource = useMemo(() => screenings.filter((s) => s.source === source).reverse(), [screenings, source]);
 
   if (loading && !data) return <p className="muted">載入中…</p>;
-  if (error) return <div className="alert danger">{error}</div>;
+  if (error) return <div role="alert" className="alert danger">{error} <button className="btn" onClick={reload}>重試</button></div>;
   if (!data) return null;
   const { profile, sessions, uid } = data;
   const today = taipeiDate(new Date());
   const nextLevelXp = xpForLevel(profile.progress.level + 1);
   const thisLevelXp = xpForLevel(profile.progress.level);
 
-  const romRows = sameSource
+  const since=Date.now()-range*86400000;
+  const within=(s:{createdAt:string})=>!range||Date.parse(s.createdAt)>=since;
+  const filtered=sessions.filter(within);
+  const view=sameSource.filter(within);
+  const romRows = view
     .filter((s) => s.rom)
     .map((s) => ({
       label: shortDate(s.createdAt),
@@ -60,23 +70,25 @@ export function ProgressPage() {
       lateral: avg(s.rom?.lateralLeft?.mean, s.rom?.lateralRight?.mean),
       sagittal: s.rom?.flexion?.mean != null && s.rom?.extension?.mean != null ? s.rom.flexion.mean + s.rom.extension.mean : null,
     }));
-  const jpeRows = sameSource
+  const jpeRows = view
     .filter((s) => s.jpe)
     .map((s) => ({ label: shortDate(s.createdAt), ae: avg(s.jpe?.left?.meanAE, s.jpe?.right?.meanAE) }));
-  const cvaRows = sameSource.filter((s) => s.cva?.adjustedDeg != null).map((s) => ({ label: shortDate(s.createdAt), cva: s.cva!.adjustedDeg }));
-  const sessionRows = [...sessions].reverse().map((s) => ({ label: shortDate(s.createdAt), perf: s.performance * 100, before: s.painBefore, after: s.painAfter }));
+  const cvaRows = view.filter((s) => s.cva?.adjustedDeg != null).map((s) => ({ label: shortDate(s.createdAt), cva: s.cva!.adjustedDeg }));
+  const sessionRows = [...filtered].reverse().map((s) => ({ label: shortDate(s.createdAt), perf: s.performance * 100, before: s.painBefore, after: s.painAfter }));
 
   const remove = async (kind: 'screening' | 'session', id: string) => {
-    if (!window.confirm('確定要刪除這筆紀錄？刪除後無法復原。')) return;
-    if (kind === 'screening') await getRepo().deleteScreening(uid, id);
+    if (!await confirm('確定要刪除這筆紀錄？刪除後無法復原。')) return;
+    try { if (kind === 'screening') await getRepo().deleteScreening(uid, id);
     else await getRepo().deleteSession(uid, id);
-    await reload();
+    await reload(); }catch{fail("刪除失敗，請重新載入紀錄。")}
   };
 
   return (
     <div>
-      <h1 className="base-heading">我的進度</h1>
+      {modal}<h1 className="base-heading">我的進度</h1>
 
+      <div className="row"><Link to="/awards">成就與徽章 ↗</Link><Link to="/coach">AI 復健教練 ↗</Link><Link to="/plan">訓練計畫 ↗</Link></div>
+      {failure&&<div role="alert">{failure}<button className="btn" onClick={reload}>重新載入</button></div>}
       <div className="card progress-overview">
         <div className="base-stats">
           <Stat value={`Lv ${profile.progress.level}`} label="等級" />
@@ -99,8 +111,11 @@ export function ProgressPage() {
         )}
       </div>
 
-      <SkinCollection days={data.trainingDays} equipped={profile.skins ?? {}} />
+      {limited?<p className="alert warn">伺服器缺少訓練天數，暫時無法查看圖鑑。</p>:<SkinCollection days={data.trainingDays} equipped={profile.skins ?? {}} />}
       <CoachCard uid={uid} />
+      <div className="row range">{[7,30,365,0].map(n=><button key={n} className="btn" aria-pressed={range===n} onClick={()=>period(n)}>{n?n+' 天':'全部已載入'}</button>)}
+      <span>{filtered.length} 次　{Math.round(filtered.reduce((n,s)=>n+s.durationSec,0)/6)/10} 分鐘</span></div>
+      <p className="muted small">圖表與下方列表依最近 60 筆訓練及 30 筆篩檢篩選。匯出保留原有範圍。</p>
 
       <div className="card">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -187,9 +202,9 @@ export function ProgressPage() {
           </div>
         </div>
         <h3 style={{ marginTop: 16 }}>篩檢</h3>
-        <div className="table-scroll"><ScreeningList list={screenings} onDelete={(id) => void remove('screening', id)} /></div>
+        <div className="table-scroll"><ScreeningList list={screenings.filter(within)} onDelete={(id) => void remove('screening', id)} /></div>
         <h3 style={{ marginTop: 16 }}>訓練</h3>
-        <div className="table-scroll"><SessionList list={sessions} onDelete={(id) => void remove('session', id)} /></div>
+        <div className="table-scroll"><SessionList list={filtered} onDelete={(id) => void remove('session', id)} /></div>
       </div>
     </div>
   );
@@ -212,7 +227,7 @@ function ScreeningList({ list, onDelete }: { list: ScreeningRecord[]; onDelete: 
         {list.map((s) => (
           <tr key={s.id}>
             <td>{new Date(s.createdAt).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' })}</td>
-            <td>{s.kind === 'postureOnly' ? '快速姿勢' : '完整'}</td>
+            <td><details><summary>{s.kind === 'postureOnly' ? '快速姿勢' : '完整'}</summary>疼痛 {s.nprs??'未測'}<br/>NDI {s.ndi?.pct==null?'未測':s.ndi.pct+'%'}<br/>CVA {s.cva?.adjustedDeg==null?'未測':s.cva.adjustedDeg+'°'}<br/>{s.summary.notes.join('、')}</details></td>
             <td>{SOURCE_LABEL[s.source]}</td>
             <td>
               {s.redFlags?.positive ? (
@@ -255,7 +270,7 @@ function SessionList({ list, onDelete }: { list: SessionRecord[]; onDelete: (id:
         {list.map((s) => (
           <tr key={s.id}>
             <td>{new Date(s.createdAt).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' })}</td>
-            <td>{GAME_INFO[s.game].name}</td>
+            <td><details><summary>{GAME_INFO[s.game].name}</summary>{s.durationSec} 秒 · {s.score} 分 · {s.xp} XP<br/>{SOURCE_LABEL[s.source]} · {s.stoppedEarly?'提前結束':'已完成'}</details></td>
             <td className="num">{Math.round(s.performance * 100)}%</td>
             <td className="num">
               {s.painBefore} → {s.painAfter}

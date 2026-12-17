@@ -15,7 +15,8 @@ export interface AppState {
   error: string;
 }
 
-const USER_KEY = 'neckrehab.currentUser';
+export const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+const USER_KEY = demoMode ? 'neckrehab.previewUser' : 'neckrehab.currentUser';
 let repo: Repo = new ApiRepo();
 let state: AppState = { server: 'checking', ai: { enabled: false, model: null }, user: null, error: '' };
 const listeners = new Set<() => void>();
@@ -38,6 +39,12 @@ function readStoredUser(): CurrentUser | null {
 export async function initData(): Promise<void> {
   setState({ server: 'checking', error: '' });
   try {
+    if (demoMode) {
+      const demo = await (await import('../mock/demo')).createDemo();
+      repo = demo.repo;
+      setState({ server: 'ready', user: demo.user });
+      return;
+    }
     const health = await api<{ ok: boolean; ai: { enabled: boolean; model: string | null } }>('GET', '/health');
     const stored = readStoredUser();
     const user = stored && (await repo.getProfile(stored.uid)) ? stored : null;

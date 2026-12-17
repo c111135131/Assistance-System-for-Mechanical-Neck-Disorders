@@ -1,0 +1,917 @@
+[
+  {
+    "id": "common.preview",
+    "text": "您好，歡迎使用頸動復健。接下來，我會陪伴您完成今天的訓練。請放鬆肩膀，準備好後，我們就開始囉。",
+    "file": "common/preview-08841b5c53.wav"
+  },
+  {
+    "id": "common.disconnected",
+    "text": "目前裝置連線已中斷。請先停止操作，並確認裝置狀態。",
+    "file": "common/disconnected-8c84c961c0.wav"
+  },
+  {
+    "id": "common.connected",
+    "text": "已收到姿勢訊號。",
+    "file": "common/connected-af0abdbe75.wav"
+  },
+  {
+    "id": "common.preparation",
+    "text": "請坐有靠背的椅子，背貼椅背、雙腳踩地、雙手放在大腿上，量測過程中軀幹不要動。",
+    "file": "common/preparation-e0dde42cb6.wav"
+  },
+  {
+    "id": "common.jpe",
+    "text": "睜眼看著畫面中央的圓點，保持不動。聽到「請閉上眼睛」就閉眼。聽提示把頭轉到一側底，再回到「你覺得的正中」，停住不動。聽到「可以張開眼睛」再張眼。",
+    "file": "common/jpe-a903086317.wav"
+  },
+  {
+    "id": "common.stop",
+    "text": "你有以下狀況，這類症狀需要醫師先評估，系統已暫停所有運動訓練：",
+    "file": "common/stop-36a2cb6ea8.wav"
+  },
+  {
+    "id": "common.blocked",
+    "text": "出現新的手臂麻木無力或轉頭頭暈時，請先就醫確認，今天不要做頸部運動。",
+    "file": "common/blocked-04f64713b5.wav"
+  },
+  {
+    "id": "common.report",
+    "text": "篩檢報告已完成。",
+    "file": "common/report-f93d76aa13.wav"
+  },
+  {
+    "id": "common.done",
+    "text": "問卷已完成，謝謝您的填寫。",
+    "file": "common/done-dc18ee5607.wav"
+  },
+  {
+    "id": "common.gameDone",
+    "text": "訓練已結束，請放鬆",
+    "file": "common/gameDone-b3d9af2152.wav"
+  },
+  {
+    "id": "common.unavailable",
+    "text": "不適用：我平常沒有開車或騎車的習慣",
+    "file": "common/unavailable-32fcfc7617.wav"
+  },
+  {
+    "id": "common.intro",
+    "text": "接下來，我們將進行頸部篩檢。請先確認裝置已經配戴完成。",
+    "file": "common/intro-f60ab40f82.wav"
+  },
+  {
+    "id": "common.side",
+    "text": "請側身坐，讓耳朵和肩膀都入鏡",
+    "file": "common/side-565dcca613.wav"
+  },
+  {
+    "id": "device.0",
+    "text": "找到感測盒上的箭頭，讓箭頭朝上。",
+    "file": "device/0-4d53f1bc95.wav"
+  },
+  {
+    "id": "device.1",
+    "text": "將頭帶水平繞過耳朵上方，感測盒置於後腦中央，外殼箭頭朝上。",
+    "file": "device/1-d5f296fa08.wav"
+  },
+  {
+    "id": "device.2",
+    "text": "請在下方選擇角度來源。使用頭帶時，按「搜尋並連線頭帶」。",
+    "file": "device/2-930132f304.wav"
+  },
+  {
+    "id": "device.3",
+    "text": "查看下方即時狀態，依裝置提示進行裝戴校正。",
+    "file": "device/3-cbdfa88065.wav"
+  },
+  {
+    "id": "screening.sitStill",
+    "text": "請坐好，背靠椅背，看向正前方，保持不動",
+    "file": "screening/sitStill-289576e150.wav"
+  },
+  {
+    "id": "screening.ready",
+    "text": "準備",
+    "file": "screening/ready-04f46f8ed7.wav"
+  },
+  {
+    "id": "screening.goodReturn",
+    "text": "很好，慢慢回到正中",
+    "file": "screening/goodReturn-0b934a8002.wav"
+  },
+  {
+    "id": "screening.romDone",
+    "text": "活動度量測完成",
+    "file": "screening/romDone-f22500dcf6.wav"
+  },
+  {
+    "id": "screening.skipDirection",
+    "text": "沒有偵測到動作，先略過這個方向",
+    "file": "screening/skipDirection-9841d3a986.wav"
+  },
+  {
+    "id": "screening.lookCenter",
+    "text": "請睜眼看著畫面中央的圓點，保持不動",
+    "file": "screening/lookCenter-eac33e6e37.wav"
+  },
+  {
+    "id": "screening.closeEyes",
+    "text": "請閉上眼睛",
+    "file": "screening/closeEyes-f0fc686d7e.wav"
+  },
+  {
+    "id": "screening.returnCenter",
+    "text": "回到你覺得的正中，停住",
+    "file": "screening/returnCenter-6042b70819.wav"
+  },
+  {
+    "id": "screening.openEyes",
+    "text": "可以張開眼睛了",
+    "file": "screening/openEyes-6c9752f630.wav"
+  },
+  {
+    "id": "screening.jpeDone",
+    "text": "閉眼歸位測驗完成",
+    "file": "screening/jpeDone-2e10e9cbdb.wav"
+  },
+  {
+    "id": "screening.turnFurther",
+    "text": "請再轉多一點",
+    "file": "screening/turnFurther-a592439ddb.wav"
+  },
+  {
+    "id": "screening.flexion",
+    "text": "慢慢低頭，下巴往胸口靠近，到底停住",
+    "file": "screening/flexion-eb6dfc5d8a.wav"
+  },
+  {
+    "id": "screening.extension",
+    "text": "慢慢抬頭往上看，到底停住",
+    "file": "screening/extension-3a9f922826.wav"
+  },
+  {
+    "id": "screening.lateralLeft",
+    "text": "耳朵慢慢往左肩靠近，臉保持朝前，到底停住",
+    "file": "screening/lateralLeft-ebca32b937.wav"
+  },
+  {
+    "id": "screening.lateralRight",
+    "text": "耳朵慢慢往右肩靠近，臉保持朝前，到底停住",
+    "file": "screening/lateralRight-f6901e1c6f.wav"
+  },
+  {
+    "id": "screening.rotationLeft",
+    "text": "頭慢慢向左轉，到底停住",
+    "file": "screening/rotationLeft-40db5c9f48.wav"
+  },
+  {
+    "id": "screening.rotationRight",
+    "text": "頭慢慢向右轉，到底停住",
+    "file": "screening/rotationRight-bbf1bbad9c.wav"
+  },
+  {
+    "id": "screening.closeEyesKeep",
+    "text": "請保持閉眼",
+    "file": "screening/closeEyesKeep-e92b6c1abb.wav"
+  },
+  {
+    "id": "screening.relocateUnstable",
+    "text": "沒有停穩，這次重做",
+    "file": "screening/relocateUnstable-bb0dd8cc4e.wav"
+  },
+  {
+    "id": "screening.smallExcursion",
+    "text": "轉頭幅度不夠，這次重做",
+    "file": "screening/smallExcursion-1ed60fe99f.wav"
+  },
+  {
+    "id": "direction.0",
+    "text": "請低頭",
+    "file": "direction/0-e4ed66bcc1.wav"
+  },
+  {
+    "id": "direction.1",
+    "text": "請抬頭",
+    "file": "direction/1-9933d174bc.wav"
+  },
+  {
+    "id": "direction.2",
+    "text": "請往左側彎",
+    "file": "direction/2-cd4c183308.wav"
+  },
+  {
+    "id": "direction.3",
+    "text": "請往右側彎",
+    "file": "direction/3-5add3e9409.wav"
+  },
+  {
+    "id": "direction.4",
+    "text": "請向左轉",
+    "file": "direction/4-303fa1431b.wav"
+  },
+  {
+    "id": "direction.5",
+    "text": "請向右轉",
+    "file": "direction/5-d33563f53f.wav"
+  },
+  {
+    "id": "retry.0",
+    "text": "動作偏離平面，這次重做",
+    "file": "retry/0-27af9e71a6.wav"
+  },
+  {
+    "id": "retry.1",
+    "text": "動作太快，這次重做",
+    "file": "retry/1-2f91c82633.wav"
+  },
+  {
+    "id": "retry.2",
+    "text": "沒有回到正中，這次重做",
+    "file": "retry/2-d10f023bdc.wav"
+  },
+  {
+    "id": "retry.3",
+    "text": "數值過大，可能有軀幹代償，這次重做",
+    "file": "retry/3-91b35a2210.wav"
+  },
+  {
+    "id": "retry.4",
+    "text": "訊號中斷，這次重做",
+    "file": "retry/4-5ebfd1f58b.wav"
+  },
+  {
+    "id": "retry.5",
+    "text": "肩膀或軀幹跟著動（代償），這次重做",
+    "file": "retry/5-bb51789191.wav"
+  },
+  {
+    "id": "retry.6",
+    "text": "轉頭幅度不足 30°，這次重做",
+    "file": "retry/6-d197a5a9d5.wav"
+  },
+  {
+    "id": "retry.7",
+    "text": "沒有停穩，這次重做",
+    "file": "retry/7-bb0dd8cc4e.wav"
+  },
+  {
+    "id": "retry.8",
+    "text": "轉頭時低頭或歪頭太多，這次重做",
+    "file": "retry/8-2eded92f72.wav"
+  },
+  {
+    "id": "screening.0",
+    "text": "向左轉到底",
+    "file": "screening/0-8f61d12867.wav"
+  },
+  {
+    "id": "screening.1",
+    "text": "向右轉到底",
+    "file": "screening/1-352264c9be.wav"
+  },
+  {
+    "id": "screening.2",
+    "text": "請往畫面右側移一點，讓耳朵和肩膀入鏡",
+    "file": "screening/2-6b055f09c0.wav"
+  },
+  {
+    "id": "screening.3",
+    "text": "請往畫面左側移一點，讓耳朵和肩膀入鏡",
+    "file": "screening/3-f9ba94a52c.wav"
+  },
+  {
+    "id": "screening.4",
+    "text": "畫面已凍結",
+    "file": "screening/4-bacd364a9a.wav"
+  },
+  {
+    "id": "countdown.one",
+    "text": "一",
+    "file": "countdown/one-51a75f4634.wav"
+  },
+  {
+    "id": "countdown.two",
+    "text": "二",
+    "file": "countdown/two-084b42f6e9.wav"
+  },
+  {
+    "id": "countdown.three",
+    "text": "三",
+    "file": "countdown/three-a4c3313deb.wav"
+  },
+  {
+    "id": "calibration.0",
+    "text": "現在慢慢低頭，下巴往胸口靠，停住",
+    "file": "calibration/0-6b89ebd9e3.wav"
+  },
+  {
+    "id": "calibration.1",
+    "text": "校正完成",
+    "file": "calibration/1-52a75f787e.wav"
+  },
+  {
+    "id": "calibration.2",
+    "text": "請看正前方，保持不動",
+    "file": "calibration/2-681fc2372e.wav"
+  },
+  {
+    "id": "questionnaire.0",
+    "text": "現在頸部的疼痛程度是幾分？0 完全不痛。5 中等疼痛。10 能想像最痛。",
+    "file": "questionnaire/0-faad5aebdd.wav"
+  },
+  {
+    "id": "questionnaire.1",
+    "text": "開始前，頸部的疼痛是幾分？0 完全不痛。5 中等疼痛。10 能想像最痛。",
+    "file": "questionnaire/1-b1400f3298.wav"
+  },
+  {
+    "id": "questionnaire.2",
+    "text": "結束後，頸部的疼痛是幾分？0 完全不痛。5 中等疼痛。10 能想像最痛。",
+    "file": "questionnaire/2-ff52b80bc1.wav"
+  },
+  {
+    "id": "safety.trauma",
+    "text": "最近頭頸部曾受到外傷（車禍、跌倒、撞擊）後才開始痛",
+    "file": "safety/trauma-63b777c83b.wav"
+  },
+  {
+    "id": "safety.armNeuro",
+    "text": "手臂或手出現麻木、刺痛、無力，或症狀越來越嚴重",
+    "file": "safety/armNeuro-d04998a9b6.wav"
+  },
+  {
+    "id": "safety.myelopathy",
+    "text": "走路不穩、手變得笨拙（例如扣釦子困難），或大小便控制改變",
+    "file": "safety/myelopathy-647f2658d7.wav"
+  },
+  {
+    "id": "safety.vascular",
+    "text": "轉頭或抬頭時頭暈、快昏倒、視線模糊或看到兩個影像、說話或吞嚥困難",
+    "file": "safety/vascular-cb4cebd912.wav"
+  },
+  {
+    "id": "safety.cancer",
+    "text": "不明原因體重減輕，或曾經罹患癌症",
+    "file": "safety/cancer-23a044d375.wav"
+  },
+  {
+    "id": "safety.infection",
+    "text": "發燒、畏寒或全身不舒服",
+    "file": "safety/infection-a37a09b458.wav"
+  },
+  {
+    "id": "safety.nightPain",
+    "text": "夜間或休息時持續劇痛，換姿勢也無法緩解",
+    "file": "safety/nightPain-b5ca98b2e6.wav"
+  },
+  {
+    "id": "safety.suddenSevere",
+    "text": "突然出現從未有過的劇烈頭痛或頸痛",
+    "file": "safety/suddenSevere-d1f91eca00.wav"
+  },
+  {
+    "id": "safety.newArmSymptoms",
+    "text": "今天手臂或手有新的麻木、刺痛或無力嗎？",
+    "file": "safety/newArmSymptoms-ace1c700af.wav"
+  },
+  {
+    "id": "safety.dizziness",
+    "text": "今天轉頭時會頭暈或視線異常嗎？",
+    "file": "safety/dizziness-95479d9677.wav"
+  },
+  {
+    "id": "ndi.question0",
+    "text": "一、疼痛強度",
+    "file": "ndi/question0-732cb7e542.wav"
+  },
+  {
+    "id": "ndi.answer0.0",
+    "text": "完全無痛：目前頸部完全沒有任何疼痛感",
+    "file": "ndi/answer0/0-b718a587a0.wav"
+  },
+  {
+    "id": "ndi.answer0.1",
+    "text": "非常輕微：僅有極輕微的痠痛感，完全不影響日常活動",
+    "file": "ndi/answer0/1-e7f76bc769.wav"
+  },
+  {
+    "id": "ndi.answer0.2",
+    "text": "中度疼痛：有明顯的疼痛感，但仍可正常處理日常事務",
+    "file": "ndi/answer0/2-819b1fd2d0.wav"
+  },
+  {
+    "id": "ndi.answer0.3",
+    "text": "明顯劇痛：疼痛感相當強烈，已經開始干擾日常活動",
+    "file": "ndi/answer0/3-773f9066b7.wav"
+  },
+  {
+    "id": "ndi.answer0.4",
+    "text": "非常嚴重：疼痛非常劇烈，幾乎無法專心或進行任何活動",
+    "file": "ndi/answer0/4-00a77dbd78.wav"
+  },
+  {
+    "id": "ndi.answer0.5",
+    "text": "極度劇痛：這輩子能想像到最劇烈的疼痛，完全無法忍受",
+    "file": "ndi/answer0/5-a0922d4294.wav"
+  },
+  {
+    "id": "ndi.question1",
+    "text": "二、個人照顧（盥洗、穿衣等）",
+    "file": "ndi/question1-1713009c74.wav"
+  },
+  {
+    "id": "ndi.answer1.0",
+    "text": "完全正常：可獨立完成盥洗與穿衣，且不會引起頸部疼痛",
+    "file": "ndi/answer1/0-20c648db10.wav"
+  },
+  {
+    "id": "ndi.answer1.1",
+    "text": "獨立但微痛：可照常速度獨立完成，但過程中會引起輕微疼痛",
+    "file": "ndi/answer1/1-0fc76bb559.wav"
+  },
+  {
+    "id": "ndi.answer1.2",
+    "text": "獨立但受限：因疼痛導致動作必須明顯放慢、小心，或花費更多時間，但仍不需他人幫忙",
+    "file": "ndi/answer1/2-57de7d617d.wav"
+  },
+  {
+    "id": "ndi.answer1.3",
+    "text": "少部分需協助：大部分動作可自理，但特定動作（如穿套頭衣物、洗頭）需要他人協助",
+    "file": "ndi/answer1/3-093397d3c4.wav"
+  },
+  {
+    "id": "ndi.answer1.4",
+    "text": "大部分需協助：每天多數的盥洗與穿衣動作都必須依賴他人協助才能完成",
+    "file": "ndi/answer1/4-ca354da973.wav"
+  },
+  {
+    "id": "ndi.answer1.5",
+    "text": "完全無法自理：無法自行穿衣或盥洗，需完全臥床由他人照料",
+    "file": "ndi/answer1/5-b0774e5103.wav"
+  },
+  {
+    "id": "ndi.question2",
+    "text": "三、提舉物品",
+    "file": "ndi/question2-dd51627270.wav"
+  },
+  {
+    "id": "ndi.answer2.0",
+    "text": "完全正常：能從地上提起重物（如滿載的行李箱、大桶水），且不會引起疼痛",
+    "file": "ndi/answer2/0-fe457fdbc8.wav"
+  },
+  {
+    "id": "ndi.answer2.1",
+    "text": "負重時會痛：能從地上提起重物，但過程中會引起頸部疼痛",
+    "file": "ndi/answer2/1-e759af6bdb.wav"
+  },
+  {
+    "id": "ndi.answer2.2",
+    "text": "提舉高度受限：因疼痛無法從「地上」提起重物，但若重物放在「腰部或桌面高度」則可以提起",
+    "file": "ndi/answer2/2-913ffc01c6.wav"
+  },
+  {
+    "id": "ndi.answer2.3",
+    "text": "重量高度受限：完全無法提起重物；僅能提起放在桌面高度的「中輕量物品」（如筆電包、小型購物袋）",
+    "file": "ndi/answer2/3-9a0ffa2f2e.wav"
+  },
+  {
+    "id": "ndi.answer2.4",
+    "text": "僅拿極輕物：不論放在哪裡，都只能提起「極輕的物品」（如水杯、手機、幾張紙）",
+    "file": "ndi/answer2/4-44b2ece636.wav"
+  },
+  {
+    "id": "ndi.answer2.5",
+    "text": "完全無法負重：因疼痛或無力，完全無法提起或攜帶任何物品",
+    "file": "ndi/answer2/5-36834766ee.wav"
+  },
+  {
+    "id": "ndi.question3",
+    "text": "四、閱讀（包含看書報、滑手機或看電腦螢幕）",
+    "file": "ndi/question3-50e049ed17.wav"
+  },
+  {
+    "id": "ndi.answer3.0",
+    "text": "完全正常：想讀多久都可以，頸部完全不會痛",
+    "file": "ndi/answer3/0-4926879887.wav"
+  },
+  {
+    "id": "ndi.answer3.1",
+    "text": "微痛可久讀：想讀多久都可以，但過程中頸部會有輕微疼痛",
+    "file": "ndi/answer3/1-1fe510cdc3.wav"
+  },
+  {
+    "id": "ndi.answer3.2",
+    "text": "中痛可久讀：雖然頸部有明顯（中等）疼痛，但仍可想讀多久就讀多久",
+    "file": "ndi/answer3/2-8afee74ed0.wav"
+  },
+  {
+    "id": "ndi.answer3.3",
+    "text": "因痛縮短閱讀：因為頸部疼痛，無法想讀多久就讀多久（必須提早休息）",
+    "file": "ndi/answer3/3-35acc39995.wav"
+  },
+  {
+    "id": "ndi.answer3.4",
+    "text": "只能短暫閱讀：因為頸部嚴重疼痛，只能看幾分鐘就必須停止，幾乎無法閱讀",
+    "file": "ndi/answer3/4-1ecf4278a8.wav"
+  },
+  {
+    "id": "ndi.answer3.5",
+    "text": "完全無法閱讀：因劇烈疼痛，完全無法進行任何閱讀",
+    "file": "ndi/answer3/5-c7b32f5eb0.wav"
+  },
+  {
+    "id": "ndi.question4",
+    "text": "五、頭痛",
+    "file": "ndi/question4-dbb8e884b8.wav"
+  },
+  {
+    "id": "ndi.answer4.0",
+    "text": "完全沒有：完全不會頭痛",
+    "file": "ndi/answer4/0-1faf2f8468.wav"
+  },
+  {
+    "id": "ndi.answer4.1",
+    "text": "偶爾微痛：偶爾會發生輕微頭痛，不影響作息",
+    "file": "ndi/answer4/1-9fb374e8e2.wav"
+  },
+  {
+    "id": "ndi.answer4.2",
+    "text": "偶爾中痛：偶爾會發生明顯（中度）頭痛",
+    "file": "ndi/answer4/2-943aff2f4d.wav"
+  },
+  {
+    "id": "ndi.answer4.3",
+    "text": "經常中痛：經常發生明顯（中度）頭痛",
+    "file": "ndi/answer4/3-e58b7e853d.wav"
+  },
+  {
+    "id": "ndi.answer4.4",
+    "text": "經常劇痛：經常發生嚴重頭痛，明顯影響生活",
+    "file": "ndi/answer4/4-7018a8abef.wav"
+  },
+  {
+    "id": "ndi.answer4.5",
+    "text": "幾乎持續：幾乎整天都在頭痛，難以忍受",
+    "file": "ndi/answer4/5-b794673836.wav"
+  },
+  {
+    "id": "ndi.question5",
+    "text": "六、專注力",
+    "file": "ndi/question5-12df9602e9.wav"
+  },
+  {
+    "id": "ndi.answer5.0",
+    "text": "完全專注：想專心時都能全神貫注，沒有任何困難",
+    "file": "ndi/answer5/0-c028fcd573.wav"
+  },
+  {
+    "id": "ndi.answer5.1",
+    "text": "輕微費力：需要比平時多花一點力氣，但仍能維持專注完成事情",
+    "file": "ndi/answer5/1-d576ec455a.wav"
+  },
+  {
+    "id": "ndi.answer5.2",
+    "text": "偶爾分心：容易因頸部不適而分心，但勉強還能把事情做完",
+    "file": "ndi/answer5/2-ed3969b0b9.wav"
+  },
+  {
+    "id": "ndi.answer5.3",
+    "text": "頻繁中斷：很難持續集中精神，必須頻繁停下來休息才能繼續",
+    "file": "ndi/answer5/3-425a5217fe.wav"
+  },
+  {
+    "id": "ndi.answer5.4",
+    "text": "幾乎無法集中：大腦幾乎無法集中思考，連簡單的事情都難以處理",
+    "file": "ndi/answer5/4-5e96d8b9e3.wav"
+  },
+  {
+    "id": "ndi.answer5.5",
+    "text": "完全無法專心：因劇烈不適，完全無法專心做任何事",
+    "file": "ndi/answer5/5-675b2dd192.wav"
+  },
+  {
+    "id": "ndi.question6",
+    "text": "七、工作（含家務、學業）",
+    "file": "ndi/question6-00b9f8d0fd.wav"
+  },
+  {
+    "id": "ndi.answer6.0",
+    "text": "完全正常：能應付所有日常工作、學業或家務，不受限制",
+    "file": "ndi/answer6/0-5e43a92cb4.wav"
+  },
+  {
+    "id": "ndi.answer6.1",
+    "text": "僅能做常規：可以完成平時份內的工作，但無法額外加班或增加工作量",
+    "file": "ndi/answer6/1-dfbd9685ce.wav"
+  },
+  {
+    "id": "ndi.answer6.2",
+    "text": "僅完成七八成：可完成大部分常規工作，但吃力或需耗時較久的工作會做不完",
+    "file": "ndi/answer6/2-f8d2a336c6.wav"
+  },
+  {
+    "id": "ndi.answer6.3",
+    "text": "常規工作困難：因頸部不適，已無法完成平時正常份量的工作（僅能處理極少數事務）",
+    "file": "ndi/answer6/3-0300b1cde3.wav"
+  },
+  {
+    "id": "ndi.answer6.4",
+    "text": "幾乎無法工作：連最基本的日常事務或簡單家務都幾乎無法執行",
+    "file": "ndi/answer6/4-a0edfca4b9.wav"
+  },
+  {
+    "id": "ndi.answer6.5",
+    "text": "完全無法工作：因劇烈疼痛或失能，完全無法進行任何工作",
+    "file": "ndi/answer6/5-c29ea1d125.wav"
+  },
+  {
+    "id": "ndi.question7",
+    "text": "八、開車（騎車）",
+    "file": "ndi/question7-9a7c48021e.wav"
+  },
+  {
+    "id": "ndi.answer7.0",
+    "text": "完全正常：開車或騎車時，頸部完全不會痛",
+    "file": "ndi/answer7/0-3ad794f38c.wav"
+  },
+  {
+    "id": "ndi.answer7.1",
+    "text": "微痛不限時：想開（騎）多久都可以，但過程中頸部有輕微疼痛",
+    "file": "ndi/answer7/1-d18942d94f.wav"
+  },
+  {
+    "id": "ndi.answer7.2",
+    "text": "中痛不限時：雖然頸部有明顯（中等）疼痛，但仍可想開（騎）多久就多久",
+    "file": "ndi/answer7/2-92abd49686.wav"
+  },
+  {
+    "id": "ndi.answer7.3",
+    "text": "因痛縮短車程：因為頸部疼痛，無法開（騎）太久，必須提早休息或改搭其他交通工具",
+    "file": "ndi/answer7/3-98f979b8b0.wav"
+  },
+  {
+    "id": "ndi.answer7.4",
+    "text": "只能開極短程：因為頸部嚴重疼痛，只能開（騎）極短距離，幾乎無法上路",
+    "file": "ndi/answer7/4-440f847fdd.wav"
+  },
+  {
+    "id": "ndi.answer7.5",
+    "text": "完全無法駕駛：因劇烈疼痛或轉頭受限，完全無法開車或騎車",
+    "file": "ndi/answer7/5-273fdcb1d4.wav"
+  },
+  {
+    "id": "ndi.question8",
+    "text": "九、睡眠",
+    "file": "ndi/question8-57bd37a609.wav"
+  },
+  {
+    "id": "ndi.answer8.0",
+    "text": "完全正常：睡眠完全沒有受到頸部疼痛干擾",
+    "file": "ndi/answer8/0-789556d14c.wav"
+  },
+  {
+    "id": "ndi.answer8.1",
+    "text": "輕微干擾：睡得還算安穩，因疼痛醒來或難以入睡的時間 少於 1 小時",
+    "file": "ndi/answer8/1-2d3e4c1816.wav"
+  },
+  {
+    "id": "ndi.answer8.2",
+    "text": "一點干擾：睡眠中斷或難以入睡的時間約 1～2 小時",
+    "file": "ndi/answer8/2-1ad2d4d04e.wav"
+  },
+  {
+    "id": "ndi.answer8.3",
+    "text": "中度干擾：睡眠中斷或難以入睡的時間約 2～3 小時",
+    "file": "ndi/answer8/3-b309e552d9.wav"
+  },
+  {
+    "id": "ndi.answer8.4",
+    "text": "嚴重干擾：整晚有一半時間睡不好，失眠時間約 3～5 小時",
+    "file": "ndi/answer8/4-db3fe25178.wav"
+  },
+  {
+    "id": "ndi.answer8.5",
+    "text": "幾乎無法入睡：整晚因疼痛幾乎沒睡，失眠時間達 5 小時以上",
+    "file": "ndi/answer8/5-ad38bf29b2.wav"
+  },
+  {
+    "id": "ndi.question9",
+    "text": "十、休閒活動（運動、聚會、嗜好等）",
+    "file": "ndi/question9-b56a856e6d.wav"
+  },
+  {
+    "id": "ndi.answer9.0",
+    "text": "完全正常：能參與所有平時喜歡的休閒活動，且頸部完全不會痛",
+    "file": "ndi/answer9/0-c74a431c51.wav"
+  },
+  {
+    "id": "ndi.answer9.1",
+    "text": "微痛仍可參加：所有休閒活動都能照常參加，但過程中頸部會有些微疼痛",
+    "file": "ndi/answer9/1-6939b1aa29.wav"
+  },
+  {
+    "id": "ndi.answer9.2",
+    "text": "避開高負擔：大部分休閒都能參加，但需避開容易拉扯頸部的活動（如球類運動、長途出遊）",
+    "file": "ndi/answer9/2-f0405e145b.wav"
+  },
+  {
+    "id": "ndi.answer9.3",
+    "text": "僅能輕鬆活動：只能參與少數低負擔的休閒（如散步、看電視），多數活動都無法參加",
+    "file": "ndi/answer9/3-af5aa10595.wav"
+  },
+  {
+    "id": "ndi.answer9.4",
+    "text": "幾乎沒有休閒：連輕鬆的出門散步或與朋友聚會都覺得吃力，幾乎無法從事任何休閒",
+    "file": "ndi/answer9/4-47f01d7f99.wav"
+  },
+  {
+    "id": "ndi.answer9.5",
+    "text": "完全無法休閒：因劇烈疼痛，完全無法進行任何休閒活動",
+    "file": "ndi/answer9/5-cfb1c2ac7b.wav"
+  },
+  {
+    "id": "games.romCatch",
+    "text": "接星星。坐好並看向正前方。用頭部動作移動光球，碰到星星後停一下。光環門出現時，輕輕把耳朵往同側肩膀靠，讓光球穿過光環並停住。",
+    "file": "games/romCatch-c6c9bd310a.wav"
+  },
+  {
+    "id": "games.relocation",
+    "text": "暗中尋寶。把光球移到發光寶藏上，記住它的位置。慢慢回到正中，畫面變暗時依提示閉眼。憑感覺慢慢轉回寶藏位置並停穩一秒，聽到提示後張眼看誤差。",
+    "file": "games/relocation-73953408ad.wav"
+  },
+  {
+    "id": "games.butterfly",
+    "text": "追蝴蝶。看著蝴蝶前方的引導線，讓頭部光球平順地跟上。光球亮起完整綠圈表示跟上，橘色缺口圈表示可以慢慢靠近。",
+    "file": "games/butterfly-5e32276326.wav"
+  },
+  {
+    "id": "games.chinTuck",
+    "text": "縮下巴。側身面對鏡頭，讓鼻尖、耳朵和肩膀入鏡。聽從提示把下巴水平往後收，維持到提示放鬆。",
+    "file": "games/chinTuck-c536c94867.wav"
+  },
+  {
+    "id": "games.0",
+    "text": "自然坐好、看前方，保持不動",
+    "file": "games/0-470fb4f737.wav"
+  },
+  {
+    "id": "games.1",
+    "text": "下巴水平往後收，保持不動",
+    "file": "games/1-192088a3be.wav"
+  },
+  {
+    "id": "games.2",
+    "text": "放鬆",
+    "file": "games/2-fb3c164ba0.wav"
+  },
+  {
+    "id": "games.3",
+    "text": "頭保持水平，下巴往後收",
+    "file": "games/3-bec287f90a.wav"
+  },
+  {
+    "id": "games.4",
+    "text": "到達目標，請維持",
+    "file": "games/4-5f0296b7d5.wav"
+  },
+  {
+    "id": "games.5",
+    "text": "未偵測到動作，請重新校正",
+    "file": "games/5-2217405c73.wav"
+  },
+  {
+    "id": "games.6",
+    "text": "放鬆休息五秒",
+    "file": "games/6-13ae45a574.wav"
+  },
+  {
+    "id": "games.7",
+    "text": "請閉眼，憑感覺慢慢轉回寶藏位置並停住",
+    "file": "games/7-58709a5dde.wav"
+  },
+  {
+    "id": "games.8",
+    "text": "可以張開眼睛，這一輪尚未停穩",
+    "file": "games/8-c9e502737c.wav"
+  },
+  {
+    "id": "games.9",
+    "text": "可以張開眼睛",
+    "file": "games/9-f0390415b5.wav"
+  },
+  {
+    "id": "games.10",
+    "text": "訓練暫停，可以張開眼睛",
+    "file": "games/10-de7c12a7eb.wav"
+  },
+  {
+    "id": "games.11",
+    "text": "訓練已結束，可以張開眼睛",
+    "file": "games/11-9233437f59.wav"
+  },
+  {
+    "id": "games.12",
+    "text": "已恢復，請繼續",
+    "file": "games/12-bee9b6fb02.wav"
+  },
+  {
+    "id": "games.13",
+    "text": "訊號中斷，已暫停。請確認頭帶或鏡頭，恢復後會自動繼續。",
+    "file": "games/13-1d106f9040.wav"
+  },
+  {
+    "id": "games.14",
+    "text": "側拍鏡頭看不到你，已暫停。請讓耳朵和肩膀入鏡。",
+    "file": "games/14-5d7ba94fd1.wav"
+  },
+  {
+    "id": "games.15",
+    "text": "3D 顯示暫時中斷，遊戲已暫停。恢復後會自動繼續。",
+    "file": "games/15-17bffe4a70.wav"
+  },
+  {
+    "id": "consent.0",
+    "text": "這個系統是什麼。這是大學專題製作的頸部功能篩檢與復健輔助工具，不是醫療器材，也沒有經過臨床驗證。篩檢結果只代表可能需要注意的地方，不能取代醫師或物理治療師的診斷。什麼時候不要使用。頭頸部剛受過外傷、手臂麻木無力、轉頭會頭暈或視線異常、不明原因體重減輕、發燒或夜間劇痛：請先就醫。運動中疼痛明顯增加、頭暈、噁心、手麻：立即按「停止」或Esc，休息並諮詢專業人員。資料怎麼使用。模擬資料暫存於本分頁，重新整理後重設。鏡頭影像只在你的電腦上即時運算，不會上傳也不會儲存。AI教練（可在設定關閉）只把去識別化的統計數字經本機伺服器送給GoogleGemini，不含姓名或影像；Gemini免費方案送出的內容可能被Google用來改善產品。",
+    "file": "consent/0-75c3d4a72b.wav"
+  },
+  {
+    "id": "consent.1",
+    "text": "這個系統是什麼。這是大學專題製作的頸部功能篩檢與復健輔助工具，不是醫療器材，也沒有經過臨床驗證。篩檢結果只代表可能需要注意的地方，不能取代醫師或物理治療師的診斷。什麼時候不要使用。頭頸部剛受過外傷、手臂麻木無力、轉頭會頭暈或視線異常、不明原因體重減輕、發燒或夜間劇痛：請先就醫。運動中疼痛明顯增加、頭暈、噁心、手麻：立即按「停止」或Esc，休息並諮詢專業人員。資料怎麼使用。篩檢與訓練的摘要數字存在這台電腦的本機資料庫（SQLite），不會上傳到雲端；你可以隨時刪除。鏡頭影像只在你的電腦上即時運算，不會上傳也不會儲存。AI教練（可在設定關閉）只把去識別化的統計數字經本機伺服器送給GoogleGemini，不含姓名或影像；Gemini免費方案送出的內容可能被Google用來改善產品。",
+    "file": "consent/1-04b2cbe4d9.wav"
+  },
+  {
+    "id": "training.0",
+    "text": "第 1 次，下巴水平往後收",
+    "file": "training/0-8cb886e26b.wav"
+  },
+  {
+    "id": "training.1",
+    "text": "第 2 次，下巴水平往後收",
+    "file": "training/1-2fb3715578.wav"
+  },
+  {
+    "id": "training.2",
+    "text": "第 3 次，下巴水平往後收",
+    "file": "training/2-3f7148d93c.wav"
+  },
+  {
+    "id": "training.3",
+    "text": "第 4 次，下巴水平往後收",
+    "file": "training/3-574d7563b1.wav"
+  },
+  {
+    "id": "training.4",
+    "text": "第 5 次，下巴水平往後收",
+    "file": "training/4-ca48bcf857.wav"
+  },
+  {
+    "id": "training.5",
+    "text": "第 6 次，下巴水平往後收",
+    "file": "training/5-837348b570.wav"
+  },
+  {
+    "id": "training.6",
+    "text": "第 7 次，下巴水平往後收",
+    "file": "training/6-1cb4245aa8.wav"
+  },
+  {
+    "id": "training.7",
+    "text": "第 8 次，下巴水平往後收",
+    "file": "training/7-875f397b6b.wav"
+  },
+  {
+    "id": "training.8",
+    "text": "第 9 次，下巴水平往後收",
+    "file": "training/8-516dba9411.wav"
+  },
+  {
+    "id": "training.9",
+    "text": "第 10 次，下巴水平往後收",
+    "file": "training/9-25223c3088.wav"
+  },
+  {
+    "id": "device.missing",
+    "text": "還沒有頭部角度來源。請先到「裝置」頁連線頭帶，或選擇鏡頭／模擬，再回到這裡。",
+    "file": "device/missing-51cff264b8.wav"
+  },
+  {
+    "id": "device.calibration",
+    "text": "每次戴上頭帶先做一次：看正前方不動 1.5 秒，聽到提示音後慢慢低頭停住 1 秒。",
+    "file": "device/calibration-03ffa4a63c.wav"
+  },
+  {
+    "id": "result.cva",
+    "text": "頭部前傾角量測完成",
+    "file": "result/cva-dfcaafb551.wav"
+  },
+  {
+    "id": "result.eyes",
+    "text": "可以張開眼睛了。閉眼歸位測驗完成",
+    "file": "result/eyes-1deb487668.wav"
+  },
+  {
+    "id": "result.center",
+    "text": "可以張開眼睛了。請睜眼看著畫面中央的圓點，保持不動",
+    "file": "result/center-707370fbec.wav"
+  }
+]

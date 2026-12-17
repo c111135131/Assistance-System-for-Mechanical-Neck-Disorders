@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {Appearance} from '../FlowHead';
 // 趨勢折線圖（Recharts）：最多 3 條線、單一 y 軸、可加參考線（切點），附數據表切換。
 // 折線與座標軸使用共用配色，數據表則可查閱每個精確數值。
 import { useState } from 'react';
@@ -29,6 +31,7 @@ export function TrendChart({
   ticks?: number[];
   emptyText?: string;
 }) {
+  const {reduce}=useContext(Appearance);
   const [table, setTable] = useState(false);
   return (
     <div className="card">
@@ -103,7 +106,7 @@ export function TrendChart({
                   dot={{ r: 4, strokeWidth: 2, stroke: 'var(--surface)', fill: COLORS[i] }}
                   activeDot={{ r: 6 }}
                   connectNulls
-                  isAnimationActive={false}
+                  isAnimationActive={!reduce} animationDuration={550}
                 />
               ))}
             </LineChart>

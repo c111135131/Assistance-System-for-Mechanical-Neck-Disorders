@@ -1,3 +1,4 @@
+import {VoiceControls} from '../../voice/Controls';
 // 頭帶兩步裝戴校正：正中靜止 1.5 秒 → 低頭停住 1 秒。成功後自動記住，下次沿用。
 import { useEffect, useRef, useState } from 'react';
 import { poseHub } from '../../core/pose/PoseHub';
@@ -42,7 +43,7 @@ export function MountWizard({ onDone }: { onDone?: () => void }) {
       const r = poseHub.finishMount(neutral.current, q);
       if (r.ok) {
         beep('done');
-        speak('校正完成');
+        speak('校正完成',{kind:'completion'});
         setMessage(`校正完成：低頭 ${r.nodDeg.toFixed(0)}°，軸向偏差 ${r.axisTiltDeg.toFixed(0)}°`);
         setStep('done');
         refreshMount();
@@ -67,6 +68,7 @@ export function MountWizard({ onDone }: { onDone?: () => void }) {
 
   return (
     <div className="stack">
+      <VoiceControls text={step==='neutral'?'請看正前方，保持不動':step==='nod'?'現在慢慢低頭，下巴往胸口靠，停住':step==='done'?'校正完成':'每次戴上頭帶先做一次：看正前方不動 1.5 秒，聽到提示音後慢慢低頭停住 1 秒。'}/>
       <p>
         每次戴上頭帶先做一次：<b>看正前方不動 1.5 秒</b>，聽到提示音後<b>慢慢低頭停住 1 秒</b>。系統會自動算出頭帶怎麼戴，所以盒子角度不必很準，但頭帶要戴緊、不能晃。
       </p>

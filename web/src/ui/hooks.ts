@@ -1,3 +1,5 @@
+import {useDevice} from '../state/device';
+import {stopVoice} from '../voice/manager';
 // React 與 poseHub 之間的小橋樑。
 import { useEffect, useRef, useState } from 'react';
 import { poseHub } from '../core/pose/PoseHub';
@@ -34,22 +36,23 @@ export function useMachine<V>(machine: Machine<V> | null, opts: { onEffects?: (f
     setView(machine.view);
     const apply = (fx: Effect[]) => {
       if (fx.length === 0) return;
-      runEffects(fx);
+      runEffects(useDevice.getState().status.state==="streaming"?fx:fx.filter(e=>e.type!=="speak"));
       onFx.current?.(fx);
       setView(machine.view);
     };
     const unsub = poseHub.onAngles((a) => apply(machine.handle({ type: 'sample', a })));
     const id = setInterval(() => setView(machine.view), 100);
     return () => {
-      unsub();
+      stopVoice();unsub();
       clearInterval(id);
     };
   }, [machine]);
 
   const send = (type: 'START' | 'SKIP' | 'STOP' | 'REDO') => {
     if (!machine) return;
+    stopVoice();
     const fx = machine.handle({ type });
-    runEffects(fx);
+    runEffects(useDevice.getState().status.state==="streaming"?fx:fx.filter(e=>e.type!=="speak"));
     onFx.current?.(fx);
     setView(machine.view);
   };

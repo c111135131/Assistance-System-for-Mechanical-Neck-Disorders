@@ -1,3 +1,5 @@
+import {VoiceControls} from '../../voice/Controls';
+import {copy} from '../../voice/catalog';
 // 篩檢報告：各項紅黃綠燈、白話說明、下一步、量測來源；可列印成 PDF。
 import { SOURCE_LABEL } from '../../i18n/zh-TW';
 import type { Domain, ScreeningSummary } from '../../screening/report';
@@ -33,7 +35,8 @@ export function ReportView({
 }) {
   const domains: Domain[] = ['ndi', 'rom', 'jpe', 'cva'];
   return (
-    <div>
+    <div className="report">
+      {!summary.redFlagPositive&&<div className="no-print"><p className="success-title">{copy.report}</p><VoiceControls text={copy.report} kind="completion" auto/></div>}
       <div className="card">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <h2 style={{ margin: 0 }}>篩檢報告</h2>
@@ -47,7 +50,7 @@ export function ReportView({
         {summary.source === 'camera' && (
           <div className="alert warn small">這次用鏡頭估計頭部角度，轉頭超過約 60° 會低估；趨勢只和同樣用鏡頭量的紀錄比較。</div>
         )}
-        {typeof details?.nprs === 'number' && <p className="muted">目前疼痛：{details.nprs} / 10</p>}
+        {typeof details?.nprs === 'number' && <p className="pain-result">目前疼痛：{details.nprs} / 10</p>}
       </div>
 
       {domains.map((d) => {
@@ -71,8 +74,15 @@ export function ReportView({
                 ))}
               </ul>
             )}
-            {d === 'rom' && details?.rom && <RomResultTable result={details.rom} />}
-            {d === 'jpe' && details?.jpe && <JpeResultTable result={details.jpe} />}
+            {d === 'rom' && details?.rom && <>
+              <div className="rom-plot">{Object.entries(details.rom.directions).map(([key,r])=>{
+                const names:Record<string,string>={rotationLeft:'左轉',rotationRight:'右轉',lateralLeft:'左側彎',lateralRight:'右側彎',flexion:'低頭',extension:'抬頭'};
+                const max=Math.max(1,...Object.values(details.rom!.directions).map(v=>v.mean??0));
+                return <div key={key}><span>{names[key]??key}</span><i style={{width:(r.mean??0)*100/max+'%'}}/>{r.mean==null?'未測':r.mean.toFixed(1)+'°'}</div>
+              })}</div>
+              <details open><summary>活動度明細</summary><div className="table-scroll"><RomResultTable result={details.rom}/></div></details>
+            </>}
+            {d === 'jpe' && details?.jpe && <details open><summary>位置感明細</summary><div className="table-scroll"><JpeResultTable result={details.jpe} /></div></details>}
             {d === 'cva' && details?.cva && (
               <p className="muted small">
                 {details.cva.n} 次平均 {details.cva.meanDeg.toFixed(1)}°（標準差 {details.cva.sdDeg.toFixed(1)}°）

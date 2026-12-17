@@ -7,12 +7,20 @@ export interface LocalSettings {
   /** 側拍用的第二個鏡頭；沒有就用同一個 */
   sideCameraDeviceId: string | null;
   voice: boolean;
+  speaker: string;
+  rate: number;
+  volume: number;
+  readQuestions: boolean;
+  actions: boolean;
+  countdown: boolean;
+  completion: boolean;
   sound: boolean;
   music: boolean;
   musicVolume: number;
   /** 大字模式 */
   largeText: boolean;
-  theme: 'dark' | 'light';
+  theme: 'auto' | 'dark' | 'light';
+  reduce: boolean;
   aiCoach: boolean;
   cvaCutoffDeg: number;
   jpeCutoffDeg: number;
@@ -29,12 +37,13 @@ const KEY = 'neckrehab.settings';
 const DEFAULTS: LocalSettings = {
   cameraDeviceId: null,
   sideCameraDeviceId: null,
-  voice: true,
+  voice: true, speaker: "", rate: .9, volume: 85, readQuestions: true, actions:true, countdown:true, completion:true,
   sound: true,
   music: true,
   musicVolume: 100,
   largeText: false,
-  theme: 'light',
+  theme: 'auto',
+  reduce: false,
   aiCoach: true,
   cvaCutoffDeg: DEFAULT_CLINICAL_CONFIG.cvaCutoffDeg,
   jpeCutoffDeg: DEFAULT_CLINICAL_CONFIG.jpeCutoffDeg,

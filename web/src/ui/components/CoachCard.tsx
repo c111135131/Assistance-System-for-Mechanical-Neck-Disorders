@@ -1,3 +1,4 @@
+import {notice} from '../notice';
 // AI 復健教練卡片：按「今天練得怎麼樣？」→ Agent 讀紀錄、用規則挑下一次訓練、產生白話摘要。
 import { useEffect, useState } from 'react';
 import { createCoachLlm, runCoach, type CoachResult } from '../../ai';
@@ -46,14 +47,15 @@ export function CoachCard({ uid, onSaved }: { uid: string; onSaved?: () => void 
       setResult(r);
       onSaved?.();
     } catch (e) {
-      setError(`AI 教練暫時無法使用：${(e as Error).message}`);
+      setError(`AI 教練暫時無法使用：${notice(e)}`);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="card" id="coach">
+    <div className="card" id="coach" data-state={busy?'thinking':error?'error':result?.labelKey==='offline'?'offline':result?'reply':'idle'} aria-busy={busy}>
+      <svg viewBox="0 0 240 125" aria-hidden className="voice">{Array.from({length:50},(_,n)=><path key={n} d={`M0 63 C75 ${-80+n*6} 155 ${240-n*7} 240 63`} fill="none" stroke="currentColor" strokeWidth=".7"/>)}</svg>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h2 style={{ margin: 0 }}>AI 復健教練</h2>
         <button className="btn primary" onClick={() => void ask()} disabled={busy}>
@@ -102,7 +104,7 @@ function CoachView({
   note?: string | null;
 }) {
   return (
-    <div className="stack" style={{ marginTop: 8 }}>
+    <div role="status" className="stack reply" style={{ marginTop: 8 }}>
       <div>
         <LevelBadge level={level}>{label}</LevelBadge>
       </div>

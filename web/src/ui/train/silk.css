@@ -1,0 +1,29 @@
+.studio .level-cover:has(.silk-art),.studio .tutorial .silk-art{
+ position:relative;isolation:isolate;overflow:hidden;border-radius:18px;
+ color:#f2f5fa;background:radial-gradient(ellipse at 68% 44%,#2a3039 0%,#13161a 47%,#08090b 87%);
+ border:1px solid #ffffff24;container-type:inline-size
+}
+.light-theme .studio .level-cover:has(.silk-art),.light-theme .studio .tutorial .silk-art{
+ color:#151a20;background:radial-gradient(ellipse at 68% 44%,#fff,#eff1f2 55%,#e1e4e7);border-color:#1112
+}
+.studio .level-cover:has(.silk-art)::after{display:none}
+.studio .silk-art{position:absolute;inset:0;pointer-events:none}
+/* Keep the cover in normal flow so the demonstration and title get separate rows. */
+.studio .tutorial .silk-art{
+ position:relative;inset:auto;width:100%;height:auto;min-height:0;max-height:none;
+ aspect-ratio:1.88;pointer-events:auto
+}
+.silk-art i{position:absolute;left:5%;top:19%;font:italic 26cqw/1 Georgia,serif;letter-spacing:-.07em;opacity:.115}
+.silk-art canvas{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(black 81%,transparent 100%)}
+.silk-number{position:absolute;left:5%;top:8%;font:italic clamp(16px,3.5cqw,27px) Georgia,serif;display:flex;align-items:center;gap:.65em}
+.silk-number::after{content:"";width:2.6em;height:1px;background:currentColor;opacity:.45}
+.studio .level-cover:has(.silk-art) .level-cover-title{color:inherit;padding:0 5% 4%}
+.studio .level-cover:has(.silk-art) .level-cover-title :is(h2,p,.badge),.silk-art strong{color:inherit}
+.studio .level-cover:has(.silk-art) .level-cover-title p{font-weight:450;font-size:clamp(.85rem,2.4cqw,1.05rem);letter-spacing:.06em}
+.studio .level-cover:has(.silk-art) .level-cover-title h2,.silk-art strong{font-weight:550;font-size:clamp(1.5rem,5.6cqw,2.8rem);line-height:1.35;letter-spacing:.02em}
+.silk-art strong{position:absolute;bottom:8%;left:5%}
+.studio .level-cover:has(.silk-art) .badge{background:transparent;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:99px;padding:3px 12px}
+.level-card[data-selected=true] .level-cover:has(.silk-art),.tutorial .silk-art{view-transition-name:cover}
+.studio .level-cover:focus-visible,.studio .silk-art:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.quiet .studio .level-cover{transform:none}
+@media(prefers-reduced-motion:reduce){.studio .level-cover{transform:none}}

@@ -1,10 +1,11 @@
+import {Preferences} from '../Navigation';
 // 設定頁：攝影機、語音、大字、AI 教練、切點。
 import { useEffect, useState } from 'react';
 import { listCameras } from '../../devices/camera/camera';
 import { DEFAULT_CLINICAL_CONFIG } from '../../screening/normative';
 import { useSettings } from '../../state/settings';
 import { AccountCard } from '../components/AccountCard';
-import { hasChineseVoice, speak, unlockAudio } from '../feedback';
+import { VoiceSettings } from '../../voice/Controls';
 
 export function SettingsPage() {
   const s = useSettings();
@@ -16,9 +17,10 @@ export function SettingsPage() {
 
   return (
     <div>
-      <h1>設定</h1>
+      <h1>設定</h1><section className="card"><h2>外觀與動態</h2><Preferences/><p className="muted">自動模式使用深色首頁及淺色操作頁。</p></section>
 
       <AccountCard />
+      <VoiceSettings/>
 
       <div className="card stack">
         <h2>攝影機</h2>
@@ -50,34 +52,6 @@ export function SettingsPage() {
         <button className="btn" onClick={() => void listCameras().then(setCams)}>
           重新偵測鏡頭
         </button>
-      </div>
-
-      <div className="card stack">
-        <h2>聲音與顯示</h2>
-        <label className="row">
-          <input type="checkbox" checked={s.voice} onChange={(e) => s.set({ voice: e.target.checked })} />
-          語音提示
-        </label>
-        <label className="row">
-          <input type="checkbox" checked={s.sound} onChange={(e) => s.set({ sound: e.target.checked })} />
-          提示音
-        </label>
-        <label className="row">
-          <input type="checkbox" checked={s.largeText} onChange={(e) => s.set({ largeText: e.target.checked })} />
-          大字模式
-        </label>
-        <div className="row">
-          <button
-            className="btn"
-            onClick={() => {
-              unlockAudio();
-              speak('這是語音測試，聽得到就代表語音正常');
-            }}
-          >
-            測試語音
-          </button>
-          <span className="muted small">{hasChineseVoice() ? '已找到中文語音' : '找不到中文語音時會改用提示音'}</span>
-        </div>
       </div>
 
       <div className="card stack">

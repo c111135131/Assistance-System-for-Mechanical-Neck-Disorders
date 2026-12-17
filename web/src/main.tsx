@@ -4,6 +4,8 @@ import { RouterProvider } from 'react-router-dom';
 import { router } from './routes';
 import { applySourceFromUrl } from './state/device';
 import './styles.css';
+import './ui/motion.css';
+import './ui/health.css';
 
 void applySourceFromUrl();
 

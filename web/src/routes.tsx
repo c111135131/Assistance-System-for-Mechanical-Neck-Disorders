@@ -1,10 +1,15 @@
+import {useDevice} from './state/device';
+import {stopVoice} from './voice/manager';
+import { MotionConfig,useReducedMotion } from 'motion/react';
 // 路由與外框：導覽列、伺服器與使用者的關卡（連線 → 選擇使用者 → 同意）、大字模式。
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createBrowserRouter, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { createBrowserRouter, Link, Outlet, useLocation } from 'react-router-dom';
 import { getRepo, initData, useAppState } from './data';
-import { useDevice } from './state/device';
+import {Navigation,Opening} from './ui/Navigation';
+import {Appearance} from './ui/FlowHead';
+import {Extra,Help} from './ui/pages/Extra';
 import { useSettings } from './state/settings';
-import { ConnectionBadge } from './ui/components/common';
+
 import { ConsentPage, ServerOfflinePage, UserPickerPage } from './ui/pages/AuthPages';
 import { DevicePage } from './ui/pages/DevicePage';
 import { HomePage } from './ui/pages/HomePage';
@@ -17,61 +22,31 @@ const ProgressPage = lazy(() => import('./ui/pages/ProgressPage').then((m) => ({
 
 void initData();
 
-const NAV = [
-  { to: '/', label: '今天', end: true },
-  { to: '/train', label: '訓練' },
-  { to: '/progress', label: '紀錄' },
-];
-
-function SettingsMenu() {
-  const button = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  const light = useSettings((s) => s.theme === 'light');
-  const music = useSettings((s) => s.music);
-  const musicVolume = useSettings((s) => s.musicVolume);
-  const setSettings = useSettings((s) => s.set);
-  const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
-
-  return (
-    <div className="app-settings" onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-    }} onKeyDown={(event) => {
-      if (event.key === 'Escape' && open) {
-        setOpen(false);
-        button.current?.focus();
-      }
-    }}>
-      <button ref={button} type="button" className="btn" aria-label="裝置與設定"
-        aria-expanded={open} aria-controls="app-settings-links" onClick={() => setOpen(!open)}>⚙</button>
-      <div id="app-settings-links" className="app-settings-links" hidden={!open}>
-        <NavLink to="/device" onClick={() => setOpen(false)}>裝置</NavLink>
-        <NavLink to="/settings" onClick={() => setOpen(false)}>設定</NavLink>
-        <button type="button" aria-pressed={light} onClick={() => setSettings({ theme: light ? 'dark' : 'light' })}>
-          <span>明亮模式</span>
-          <span className="app-settings-switch" aria-hidden="true" />
-        </button>
-        <button type="button" aria-pressed={music} onClick={() => setSettings({ music: !music })}>
-          <span>背景音樂（BGM）</span>
-          <span className="app-settings-switch" aria-hidden="true" />
-        </button>
-        <label className="app-settings-volume">
-          <span>BGM 音量</span>
-          <span aria-hidden="true">{musicVolume}%</span>
-          <input type="range" min={0} max={100} step={5} value={musicVolume}
-            aria-valuetext={`${musicVolume}%`}
-            onChange={(event) => setSettings({ musicVolume: event.currentTarget.valueAsNumber })} />
-        </label>
-      </div>
-    </div>
-  );
-}
-
 function Shell() {
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const previousPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
   const { user, server, error } = useAppState();
+  useLayoutEffect(()=>()=>stopVoice(),[pathname,user?.uid]);
+  const previousUser=useRef(user?.uid);
+  useLayoutEffect(()=>{
+    if(previousUser.current&&previousUser.current!==user?.uid){
+      void useDevice.getState().disconnect();
+      setConsented(null);
+    }
+    previousUser.current=user?.uid;
+  },[user?.uid]);
   const largeText = useSettings((s) => s.largeText);
-  const light = useSettings((s) => s.theme === 'light');
-  const status = useDevice((s) => s.status);
+  const {theme,reduce:manual}=useSettings();
+  const reduce=!!useReducedMotion()||manual;
+  const light=theme==='auto'?pathname!=='/':theme==='light';
+  useLayoutEffect(()=>{document.documentElement.classList.toggle('quiet',reduce)},[reduce]);
   const [consented, setConsented] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -87,54 +62,50 @@ function Shell() {
       setConsented(null);
       return;
     }
+    let current=true;
     void getRepo()
       .getProfile(user.uid)
-      .then((p) => setConsented(!!p?.consentAt))
-      .catch(() => setConsented(true));
+      .then((p) => {if(current)setConsented(!!p?.consentAt)})
+      .catch(() => {if(current)setConsented(false)});
+    return ()=>{current=false};
   }, [user]);
 
+  const [slow,setSlow]=useState(false);
+  useEffect(()=>{
+    setSlow(false);
+    const id=setTimeout(()=>setSlow(true),9500);
+    return ()=>clearTimeout(id);
+  },[server,user]);
+  const pending=<div className="pending" role="status">載入中… {slow&&<button className="btn" onClick={()=>location.reload()}>重新載入</button>}</div>;
   let content;
-  if (server === 'checking' || (user && consented === null)) content = <p className="muted">載入中…</p>;
+  if (server === 'checking' || (user && consented === null)) content = pending;
   else if (server === 'offline') content = <ServerOfflinePage error={error} />;
   else if (!user) content = <UserPickerPage />;
   else if (!consented) content = <ConsentPage user={user} onDone={() => setConsented(true)} />;
   else
     content = (
-      <Suspense fallback={<p className="muted">載入中…</p>}>
+      <Suspense fallback={pending}>
         <Outlet />
       </Suspense>
     );
 
   return (
-    <div className="app">
-      <header className="topbar no-print">
-        <NavLink to="/" className="brand">
-          <img src="/favicon.svg" alt="" width={24} height={24} />
-          頸動復健
-        </NavLink>
-        {user && consented && (
-          <nav className="nav" aria-label="主要功能">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end}>
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
-        )}
-        <ConnectionBadge status={status} />
-        {user && consented && <SettingsMenu />}
-      </header>
-      <main className="main">
+    <Appearance.Provider value={{light,reduce}}><MotionConfig reducedMotion={reduce?'always':'user'}>
+    <div className="app studio" data-page={pathname}>
+      <Opening reduce={reduce}/>
+      <Navigation active={!!(user&&consented&&server==='ready')}/>
+      <main className="main" data-health={pathname!=="/"||!user||!consented} ref={main} tabIndex={-1}>
         {content}
       </main>
-      <footer className="footer-note no-print">篩檢與復健輔助工具，不能取代醫療診斷。智連網專題。</footer>
-    </div>
+      {pathname!=='/'&&<footer className="footer-note no-print">篩檢與復健輔助工具，不能取代醫療診斷。智連網專題。</footer>}
+    </div></MotionConfig></Appearance.Provider>
   );
 }
 
 export const router = createBrowserRouter([
   {
     element: <Shell />,
+    errorElement:<main className="main"><h1>頁面暫時無法顯示</h1><a href="/">重新開啟首頁</a></main>,
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/device', element: <DevicePage /> },
@@ -142,7 +113,9 @@ export const router = createBrowserRouter([
       { path: '/train', element: <TrainPage /> },
       { path: '/progress', element: <ProgressPage /> },
       { path: '/settings', element: <SettingsPage /> },
-      { path: '*', element: <HomePage /> },
+      { path: '/help', element: <Help/> },
+      ...['plan','coach','awards'].map(path=>({path:'/'+path,element:<Extra/>})),
+      { path: '*', element: <section><h1>404　找不到此頁面</h1><Link to="/">返回首頁</Link></section> },
     ],
   },
 ]);

@@ -1,3 +1,6 @@
+import {useDevice} from '../../state/device';
+import {copy} from '../../voice/catalog';
+import {VoiceControls} from '../../voice/Controls';
 // 閉眼歸位測驗畫面。閉眼期間畫面變暗、不顯示任何角度；全部做完才顯示結果，避免學習效應。
 import { useMemo } from 'react';
 import { JPE_FLAG_LABEL } from '../../i18n/zh-TW';
@@ -24,8 +27,10 @@ export function JpeStep({
   onSkip: () => void;
   onStop: () => void;
 }) {
+  const signal=useDevice(s=>s.status.state==="streaming");
   const test = useMemo(() => new JpeTest(), []);
   const { view, send } = useMachine(test);
+  const voiceEnabled=useSettings(s=>s.voice&&s.actions&&s.volume>0);
   const jpeCutoffDeg = useSettings((s) => s.jpeCutoffDeg);
   const stop = () => {
     send('STOP');
@@ -38,8 +43,8 @@ export function JpeStep({
     const result = scoreJpe(view.trials, { ...DEFAULT_CLINICAL_CONFIG, jpeCutoffDeg });
     return (
       <div className="card">
-        <h2>閉眼歸位測驗完成</h2>
-        <JpeResultTable result={result} />
+        <h2 className="success-title">閉眼歸位測驗完成</h2>
+        <div className="table-scroll"><JpeResultTable result={result} /></div>
         <button className="btn primary big" style={{ marginTop: 16 }} onClick={() => onDone({ result, trials: view.trials })}>
           下一步
         </button>
@@ -56,7 +61,7 @@ export function JpeStep({
           左 {view.done.left}・右 {view.done.right}（各 {test.config.trialsPerSide} 次）
         </span>
       </div>
-      <ProgressBar value={view.progress} />
+      <ProgressBar value={view.progress} />{signal&&<VoiceControls text={view.phase==='instruct'?copy.jpe:undefined} kind="action"/>}
       <div className={`stage ${dark ? 'dark' : ''}`} style={{ marginTop: 16 }}>
         {view.phase === 'instruct' && (
           <>
@@ -79,6 +84,7 @@ export function JpeStep({
                 </div>
               ))}
             </figure>
+            {!voiceEnabled&&<p role="alert" className="alert warn">目前動作語音已關閉或音量為零。閉眼時無法看見提示，請先確認能聽見動作指令，或選擇略過這項。</p>}
             <ol style={{ textAlign: 'left', maxWidth: 520 }}>
               <li>睜眼看著畫面中央的圓點，保持不動。</li>
               <li>聽到「請閉上眼睛」就閉眼。</li>
@@ -87,7 +93,7 @@ export function JpeStep({
             </ol>
             <p className="muted small">過程中不會顯示你的誤差，全部做完才看結果。轉頭會頭暈的人請略過這項。</p>
             <div className="row" style={{ justifyContent: 'center' }}>
-              <button className="btn primary big" onClick={() => send('START')}>
+              <button className="btn primary big" disabled={!signal} onClick={() => send('START')}>
                 開始
               </button>
               <button className="btn" onClick={onSkip}>

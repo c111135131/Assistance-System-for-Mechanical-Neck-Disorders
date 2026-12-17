@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      try {
+        const {theme='auto', reduce} = JSON.parse(localStorage.getItem('neckrehab.settings') || '{}');
+        const light = theme==='light' || (theme==='auto' && location.pathname!=='/');
+        document.documentElement.classList.toggle('light-theme', light);
+        document.documentElement.classList.toggle('quiet', !!reduce);
+      } catch {}
+    </script>
+    <style>html{background:var(--bg,#050505)}html.light-theme{background:var(--bg,#f8f8f6)}</style>
     <title>頸動復健</title>
   </head>
   <body>

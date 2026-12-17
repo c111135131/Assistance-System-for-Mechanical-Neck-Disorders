@@ -1,3 +1,5 @@
+import {VoiceControls} from '../../voice/Controls';
+import {painText} from '../../voice/catalog';
 // 共用的小元件。
 import type { ReactNode } from 'react';
 import type { SourceStatus } from '../../core/pose/types';
@@ -43,7 +45,9 @@ export function ConnectionBadge({ status, label }: { status: SourceStatus; label
 /** 0–10 疼痛量表 */
 export function PainScale({ value, onChange, label }: { value: number | null; onChange: (v: number) => void; label?: string }) {
   return (
-    <div className="stack">
+    <div className="stack pain">
+      <VoiceControls text={painText(label??'疼痛分數')} kind="question" auto/>
+      <output aria-live="polite">{value===null?'尚未作答':value+' / 10'}</output>
       {label && <div className="instruction" style={{ fontSize: '1.15rem' }}>{label}</div>}
       <div className="choice-row" role="radiogroup" aria-label={label ?? '疼痛分數'}>
         {Array.from({ length: 11 }, (_, i) => (
@@ -53,7 +57,13 @@ export function PainScale({ value, onChange, label }: { value: number | null; on
             role="radio"
             aria-checked={value === i}
             className={`choice ${value === i ? 'selected' : ''}`}
-            onClick={() => onChange(i)}
+            onKeyDown={e=>{
+                const delta:Record<string,number>={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1};
+                if(!delta[e.key])return;
+                e.preventDefault();const n=Math.max(0,Math.min(10,i+delta[e.key]));
+                (e.currentTarget.parentElement?.children[n] as HTMLElement).focus();onChange(n)
+              }}
+              onClick={() => onChange(i)}
           >
             {i}
           </button>

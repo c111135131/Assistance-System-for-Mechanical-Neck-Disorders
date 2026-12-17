@@ -1,3 +1,11 @@
+import {useBandSync,persistBand} from '../../state/bandSync';
+import {notice} from '../notice';
+import {VoiceControls} from '../../voice/Controls';
+import {wear,copy} from '../../voice/catalog';
+// Optional local reference photo. The shared build uses the interactive headband model.
+const photo = Object.values(import.meta.glob<string>('../headband-reference.png', { eager: true, import: 'default' }))[0];
+import {speak,stopVoice} from '../../voice/manager';
+import {FlowHead} from '../FlowHead';
 // 裝置頁：選擇姿態來源、連線、頭帶校正、軸向檢查、即時 Dashboard、錄製軌跡。
 import { useEffect, useRef, useState } from 'react';
 import { poseHub } from '../../core/pose/PoseHub';
@@ -39,8 +47,17 @@ const MOUNT_LABEL = {
 export function DevicePage() {
   const { kind, source, status, mountState, choose, disconnect } = useDevice();
   const angles = useHeadAngles(15);
+  const sync=useBandSync();
   const [bt, setBt] = useState<{ ok: boolean; reason?: string } | null>(null);
   const [error, setError] = useState('');
+  const [step,go]=useState(0);
+  const [photoOpen,showPhoto]=useState(false);
+  const prev=useRef(status.state);
+  useEffect(()=>{
+   if(status.state==='streaming'&&prev.current!=='streaming'){go(3);speak(copy.connected,{kind:'device'})}
+   if(status.state!=='streaming'&&prev.current==='streaming'){stopVoice();speak(copy.disconnected,{kind:'device'})}
+   prev.current=status.state;
+  },[status.state]);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -54,7 +71,7 @@ export function DevicePage() {
     try {
       await choose(k, { virtual });
     } catch (e) {
-      setError((e as Error).message);
+      setError(notice(e,'連線失敗，請檢查裝置電源、權限後重試。'));
     } finally {
       setBusy(false);
     }
@@ -66,8 +83,19 @@ export function DevicePage() {
 
   return (
     <div>
-      <h1>裝置與連線</h1>
-      <p className="muted">選一種方式取得頭部角度。篩檢與遊戲都會用這裡選的來源。</p>
+      <section className="wear"><div><h1>裝置與連線</h1><p className="substep">頭帶配戴教學　{step+1} / {wear.length}</p>
+      <div key={step} className="turn"><h2>{wear[step][0]}</h2><p>{wear[step][1]}</p></div>
+      <VoiceControls text={wear[step][1]} auto={step>0}/>
+      <div className="row">
+       <button className="btn" disabled={!step} onClick={()=>go(step-1)}>上一步</button>
+       <button className="btn primary" onClick={()=>{if(step===2&&status.state!=='streaming'){document.getElementById('sources')?.scrollIntoView();return}go((step+1)%4)}}>{step===3?'重新觀看':step===2&&status.state!=='streaming'?'選擇連線方式':step===1?'完成配戴':'下一步'}</button>
+       {photo && <button className="btn" aria-pressed={photoOpen} onClick={()=>showPhoto(!photoOpen)}>{photoOpen?'返回模型':'查看實物'}</button>}
+      </div>
+      {status.state==='streaming'&&<p role="status" className="success-title">{source?.label} · {copy.connected}{needsMount&&MOUNT_LABEL[mountState]}</p>}
+      {status.state==='stale'&&<p role="alert" className="alert warn">{copy.disconnected}</p>}
+      {status.detail&&!live&&<p role="status">{notice(status.detail,'請檢查裝置後重新連線。')}</p>}</div>
+      {photoOpen?<img className="wear-photo" src={photo} alt="頭帶感測盒實物，外殼中央箭頭朝上"/>:<FlowHead mode="device"/>}</section>
+      <p id="sources" className="muted">選一種方式取得頭部角度。篩檢與遊戲都會用這裡選的來源。</p>
 
       <div className="grid">
         {SOURCES.map((s) => {
@@ -102,7 +130,7 @@ export function DevicePage() {
             <h2 style={{ margin: 0 }}>即時狀態</h2>
             <ConnectionBadge status={status} label={source.label} />
           </div>
-          {status.detail && <div className="alert warn" style={{ marginTop: 12 }}>{status.detail}</div>}
+          {status.detail && <div className="alert warn" style={{ marginTop: 12 }}>{notice(status.detail,'請確認裝置電源與連線，必要時重新連接。')}</div>}
           {live && <CalibrationWarning source={source} quality={angles?.quality} />}
           <div className="row" style={{ gap: 24, margin: '12px 0' }}>
             <span>頻率：<b>{status.hz ?? '—'}</b> Hz</span>
@@ -115,14 +143,15 @@ export function DevicePage() {
             )}
             <span>裝戴校正：<b>{MOUNT_LABEL[mountState]}</b></span>
           </div>
-          <LiveAngles angles={angles} />
+          {kind==='ble'&&status.state==='streaming'&&sync.message&&<div className="row" role="status">{sync.message}{sync.retry&&<button className="btn" onClick={persistBand}>重試同步</button>}</div>}
+          <LiveAngles angles={status.state==='streaming'?angles:undefined} />
           <div className="row" style={{ marginTop: 16 }}>
-            <button className="btn" onClick={() => poseHub.tare()} disabled={!live}>
+            <button className="btn" onClick={() => poseHub.tare()} disabled={status.state!=="streaming"}>
               目前姿勢設為正中
             </button>
             {source instanceof VirtualHeadbandSource && <VirtualControls src={source} />}
             {source instanceof MockSource && <MockControls src={source} />}
-            {source instanceof BleHeadbandSource && <BleControls src={source} />}
+            {source instanceof BleHeadbandSource && status.state==="streaming" && <BleControls src={source} />}
           </div>
         </div>
       )}
@@ -134,7 +163,7 @@ export function DevicePage() {
         </div>
       )}
 
-      {needsMount && live && (
+      {needsMount && status.state==="streaming" && (
         <div className="card">
           <h2>頭帶裝戴校正</h2>
           <MountWizard />
@@ -230,6 +259,10 @@ function MockControls({ src }: { src: MockSource }) {
 }
 
 function BleControls({ src }: { src: BleHeadbandSource }) {
+  const [feedback,show]=useState('');
+  async function send(action:()=>Promise<void>){
+    try{await action();show('指令已送達頭帶。')}catch{show('指令未送達，請確認頭帶連線後重試。')}
+  }
   const [rate, setRate] = useState<25 | 50 | 100>(50);
   return (
     <>
@@ -247,12 +280,13 @@ function BleControls({ src }: { src: BleHeadbandSource }) {
         <option value={50}>50 Hz（預設）</option>
         <option value={100}>100 Hz（掉包 &lt; 1% 才建議）</option>
       </select>
-      <button className="btn" onClick={() => void src.identify()}>
+      <button className="btn" onClick={() => void send(()=>src.identify())}>
         震動識別
       </button>
-      <button className="btn" onClick={() => void src.saveCalibration()}>
+      <button className="btn" onClick={() => void send(()=>src.saveCalibration())}>
         儲存感測器校正
       </button>
+      <small role="status">{feedback}</small>
       {src.info && (
         <span className="muted small">
           韌體 {src.info.fw}・{src.info.imu}

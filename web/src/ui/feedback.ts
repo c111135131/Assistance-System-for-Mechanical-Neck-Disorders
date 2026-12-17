@@ -8,9 +8,9 @@ import { useSettings } from '../state/settings';
 let audio: AudioContext | null = null;
 const musicBuffers = new Map<GameId, Promise<AudioBuffer>>();
 let activeMusic: { refreshVolume: () => void } | undefined;
-let duckingUtterance: SpeechSynthesisUtterance | undefined;
-let duckingTimer: ReturnType<typeof setTimeout> | undefined;
-let zhVoice: SpeechSynthesisVoice | null | undefined;
+import { speak, useVoice,stopVoice } from '../voice/manager';
+export {speak};
+useVoice.subscribe((s,prev)=>{if(s.phase!==prev.phase)activeMusic?.refreshVolume()});
 
 const GAME_MUSIC: Record<GameId, { name: string; volume: number }> = {
   romCatch: { name: 'star-catching', volume: 0.10 },
@@ -18,53 +18,6 @@ const GAME_MUSIC: Record<GameId, { name: string; volume: number }> = {
   relocation: { name: 'treasure', volume: 0.085 },
   chinTuck: { name: 'chin-tuck', volume: 0.075 },
 };
-
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (zhVoice !== undefined) return zhVoice;
-  const voices = window.speechSynthesis?.getVoices() ?? [];
-  if (voices.length === 0) return null; // 語音清單還沒載入，下次再試
-  zhVoice =
-    voices.find((v) => v.lang === 'zh-TW') ??
-    voices.find((v) => v.lang.startsWith('zh-Hant')) ??
-    voices.find((v) => v.lang.startsWith('zh')) ??
-    null;
-  return zhVoice;
-}
-
-export function hasChineseVoice(): boolean {
-  return pickVoice() !== null;
-}
-
-export function speak(text: string, { rate = 1, useDefaultVoice = false, duckMusic = false } = {}): void {
-  const synthesis = window.speechSynthesis;
-  if (!useSettings.getState().voice || !synthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
-  const voice = pickVoice();
-  if (!voice && !useDefaultVoice) {
-    beep('tick');
-    return;
-  }
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = voice?.lang ?? 'zh-TW';
-  u.rate = rate;
-  clearTimeout(duckingTimer);
-  duckingUtterance = duckMusic ? u : undefined;
-  activeMusic?.refreshVolume();
-  if (duckMusic) {
-    const release = () => {
-      if (duckingUtterance !== u) return;
-      clearTimeout(duckingTimer);
-      duckingUtterance = undefined;
-      activeMusic?.refreshVolume();
-    };
-    u.addEventListener('end', release, { once: true });
-    u.addEventListener('error', release, { once: true });
-    // 部分語音引擎在取消或播放失敗時不送事件。
-    duckingTimer = setTimeout(release, Math.max(4000, text.length * 450 / rate + 1500));
-  }
-  synthesis.cancel();
-  synthesis.speak(u);
-}
 
 const TONES: Record<string, [number, number][]> = {
   tick: [[660, 0.08]],
@@ -111,7 +64,7 @@ export function unlockAudio(): void {
   try {
     audio ??= new AudioContext();
     void audio.resume();
-    pickVoice();
+
   } catch {
     // 略過
   }
@@ -126,7 +79,7 @@ export function playGameMusic(game: GameId) {
   const targetVolume = () => {
     if (silenced) return 0;
     const preferredVolume = useSettings.getState().musicVolume / 100;
-    const duck = game === 'chinTuck' && duckingUtterance ? 0.22 : 1;
+    const duck = useVoice.getState().phase === 'playing' ? 0.22 : 1;
     return track.volume * preferredVolume * duck;
   };
   const controls = {
@@ -189,10 +142,12 @@ export function playGameMusic(game: GameId) {
 }
 
 export function runEffects(effects: readonly Effect[]): void {
+  const lines=effects.flatMap(e=>e.type==='speak'?[e.text]:[]);
+  if(lines.length&&lines[0].endsWith('完成'))stopVoice();
+  if(lines.length) speak(lines.join('。'),{kind:lines.length===1&&lines[0].endsWith('完成')?'completion':'action'});
   for (const e of effects) {
     switch (e.type) {
       case 'speak':
-        speak(e.text);
         break;
       case 'beep':
         beep(e.kind);
@@ -205,11 +160,4 @@ export function runEffects(effects: readonly Effect[]): void {
         break;
     }
   }
-}
-
-if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  window.speechSynthesis.addEventListener?.('voiceschanged', () => {
-    zhVoice = undefined;
-    pickVoice();
-  });
 }

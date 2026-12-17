@@ -1,5 +1,10 @@
+import {notice} from '../notice';
+import {VoiceControls} from '../../voice/Controls';
+import {copy} from '../../voice/catalog';
+import {stopVoice} from '../../voice/manager';
+import { FlowHead } from '../FlowHead';
 // 篩檢流程：完整篩檢（紅旗 → 疼痛與 NDI → 活動度 → 閉眼歸位 → 頭部前傾 → 報告）或快速姿勢檢查（只量 CVA）。
-import { useState } from 'react';
+import { useState,useLayoutEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { poseHub } from '../../core/pose/PoseHub';
 import { getRepo, useCurrentUser } from '../../data';
@@ -84,23 +89,31 @@ export function ScreeningPage() {
       if (user) await getRepo().addScreening(user.uid, buildScreeningRecord(parts, summary, createdAt));
       setSaveError('');
     } catch (e) {
-      setSaveError(`紀錄沒有存成功：${(e as Error).message}`);
+      setSaveError(`紀錄沒有存成功：${notice(e)}`);
     }
     setReport({ summary, createdAt, cva });
     setStep(rf?.positive ? 'stopped' : 'report');
   };
 
   const stopAll = () => {
-    window.speechSynthesis?.cancel();
+    stopVoice();
     setStep('intro');
     navigate('/');
   };
 
+  useLayoutEffect(()=>{if(step!=='intro')window.scrollTo(0,0)},[step]);
+  useLayoutEffect(()=>()=>stopVoice(),[step,quick]);
+  useLayoutEffect(()=>{
+    if((step==='rom'||step==='jpe')&&status.state!=='streaming')stopVoice();
+  },[status.state,step]);
   const stepIndex = FULL_STEPS.indexOf(step);
 
   return (
-    <div>
+    <div className="screen-flow" data-step={step}>
+      {step === 'intro' && <FlowHead mode="intro"/>}
+      {(step==='rom'||step==='jpe')&&status.state!=='streaming'&&<div className="alert danger" role="alert">{copy.disconnected}<VoiceControls kind="device" text={copy.disconnected} auto/></div>}
       <h1>{quick ? '快速姿勢檢查' : '頸部篩檢'}</h1>
+      {['redFlags','pain','device'].includes(step)&&<button className="btn ghost" onClick={()=>{stopVoice();setStep('intro')}}>返回篩檢首頁</button>}
       {!quick && stepIndex >= 0 && (
         <div className="card no-print" style={{ padding: 12 }}>
           <div className="row small muted" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
@@ -111,11 +124,13 @@ export function ScreeningPage() {
             ))}
           </div>
           <ProgressBar value={stepIndex / (FULL_STEPS.length - 1)} />
+          <small>第 {stepIndex+1} / {FULL_STEPS.length} 步　{STEP_LABEL[step]} · 尚餘 {FULL_STEPS.length-stepIndex-1} 步</small>
         </div>
       )}
 
       {step === 'intro' && (
-        <div className="card stack">
+        <div className="card stack screening-entry">
+          <div className="switches"><Link aria-current={!quick?'page':undefined} to="/screening">完整篩檢 · 10–15 分鐘</Link><Link aria-current={quick?'page':undefined} to="/screening?mode=posture">快速篩檢 · 3 分鐘</Link></div>
           {quick ? (
             <>
               <p>只量頭部前傾角（CVA），約 3 分鐘。需要一個能從側面拍到你的鏡頭。</p>
@@ -127,6 +142,7 @@ export function ScreeningPage() {
               <p className="muted small">活動度與閉眼測驗需要頭部角度來源（頭帶、鏡頭或模擬）；頭部前傾角需要能從側面拍到你的鏡頭。</p>
             </>
           )}
+          {!quick&&<><p>{copy.intro}</p><VoiceControls text={copy.intro}/></>}
           <Disclaimer />
           <div className="row">
             <button
@@ -166,13 +182,16 @@ export function ScreeningPage() {
 
       {step === 'device' && (
         <div className="card stack">
+          <p className="success-title">已完成疼痛評估{pain?.ndi?'與頸部失能問卷':''}</p>
           <h2>確認頭部角度來源</h2>
+          <VoiceControls text={live?copy.preparation:'還沒有頭部角度來源。請先到「裝置」頁連線頭帶，或選擇鏡頭／模擬，再回到這裡。'}/>
+          {status.state==='streaming'&&<div className="success-title">{copy.connected}</div>}
           {live ? (
             <>
-              <div className="alert info">已連線：{poseHub.source?.label}。{poseHub.source?.caps.needsMountCalibration && poseHub.mountState !== 'calibrated' ? '建議先到「裝置」頁做一次裝戴校正。' : ''}</div>
+              <div className="alert info">{status.state==='stale'?'訊號中斷，請先確認裝置：':'目前來源：'}{poseHub.source?.label}。{poseHub.source?.caps.needsMountCalibration && poseHub.mountState !== 'calibrated' ? '建議先到「裝置」頁做一次裝戴校正。' : ''}</div>
               <p>請坐有靠背的椅子，背貼椅背、雙腳踩地、雙手放在大腿上，量測過程中軀幹不要動。</p>
               <div className="row">
-                <button className="btn primary big" onClick={() => setStep('rom')}>
+                <button className="btn primary big" disabled={status.state!=='streaming'} onClick={() => setStep('rom')}>
                   開始量活動度
                 </button>
                 <Link className="btn" to="/device">
@@ -238,7 +257,7 @@ export function ScreeningPage() {
             </Link>
             <Link className="btn" to="/progress">
               看進度
-            </Link>
+            </Link><button className="btn" onClick={()=>{setStep('intro');setRedFlags(null);setPain(null);setRom(null);setJpe(null);setReport(null);setSaveError('');window.scrollTo(0,0)}}>重新篩檢</button>
           </div>
         </>
       )}

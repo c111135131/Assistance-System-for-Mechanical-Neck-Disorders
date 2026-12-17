@@ -1,3 +1,8 @@
+import {notice} from '../notice';
+import {CountCue} from '../components/CountCue';
+import {useDevice} from '../../state/device';
+import {DeviceStatus} from '../FlowHead';
+import {VoiceControls} from '../../voice/Controls';
 // 頸椎活動度量測畫面。流程邏輯在 RomTest，這裡只負責顯示、按鈕與（選配的）鏡頭肩膀檢查。
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LM, PostureCamera } from '../../devices/camera/posture';
@@ -18,6 +23,7 @@ export interface RomStepResult {
 }
 
 export function RomStep({ onDone, onStop }: { onDone: (r: RomStepResult) => void; onStop: () => void }) {
+  const signal=useDevice(s=>s.status.state==="streaming");
   const test = useMemo(() => new RomTest(), []);
   const [trunkCam, setTrunkCam] = useState(false);
   const [camError, setCamError] = useState('');
@@ -61,7 +67,7 @@ export function RomStep({ onDone, onStop }: { onDone: (r: RomStepResult) => void
       })
       .catch((e) => {
         if (controller.signal.aborted) return;
-        setCamError((e as Error).message);
+        setCamError(notice(e,'無法開啟鏡頭，請檢查權限或關閉其他使用鏡頭的程式再試。'));
         setTrunkCam(false);
       });
     return () => {
@@ -85,8 +91,8 @@ export function RomStep({ onDone, onStop }: { onDone: (r: RomStepResult) => void
     const result = scoreRom(view.trials, view.skipped);
     return (
       <div className="card">
-        <h2>活動度量測完成</h2>
-        <RomResultTable result={result} />
+        <h2 className="success-title">活動度量測完成</h2>
+        <div className="table-scroll"><RomResultTable result={result} /></div>
         <button className="btn primary big" style={{ marginTop: 16 }} onClick={() => onDone({ result, trials: view.trials, skipped: view.skipped, trunkChecked: trunkCam })}>
           下一步
         </button>
@@ -107,16 +113,20 @@ export function RomStep({ onDone, onStop }: { onDone: (r: RomStepResult) => void
         </span>
       </div>
       <ProgressBar value={view.progress} />
+      <div className="row"><DeviceStatus/>{signal&&<VoiceControls text={view.phase==='instruct'&&dir?ROM_SPEECH[dir]:undefined} kind="action"/>}</div>
 
-      <div className="stage" style={{ marginTop: 16 }}>
+      <div className="stage" data-phase={view.phase} style={{ marginTop: 16 }}>
         {view.phase === 'instruct' && dir && (
           <>
-            <div className="muted">下一個方向</div>
-            <div className="big-number" style={{ fontSize: '2.4rem' }}>{ROM_LABEL[dir]}</div>
+            <svg className="demo-neck" viewBox="0 0 140 104" aria-hidden="true">
+            <path d="M15 98 Q16 82 60 76L60 62M80 62V76Q125 82 125 98" fill="none" stroke="currentColor" strokeWidth="3"/>
+            <g className={dir}><ellipse cx="70" cy="39" rx="24" ry="30" fill="var(--surface)" stroke="currentColor" strokeWidth="3"/><path d="M59 34h3m16 0h3M70 36v10h5" stroke="currentColor" strokeWidth="3" fill="none"/></g>
+            </svg><div className="muted">下一個方向</div>
+            <div key={dir} className="big-number" style={{ fontSize: '2.4rem' }}>{ROM_LABEL[dir]}</div>
             <p className="instruction">{ROM_SPEECH[dir]}</p>
             <p className="muted">先練習 1 次，再正式量 3 次。動作慢慢做，到底停住，聽到提示音再回正中。會痛就停在會痛之前。</p>
             <div className="row" style={{ justifyContent: 'center' }}>
-              <button className="btn primary big" onClick={() => send('START')}>
+              <button className="btn primary big" disabled={!signal} onClick={() => send('START')}>
                 開始
               </button>
               <button className="btn" onClick={() => send('SKIP')}>
@@ -134,7 +144,7 @@ export function RomStep({ onDone, onStop }: { onDone: (r: RomStepResult) => void
         {view.phase === 'countdown' && (
           <>
             <div className="muted">{repLabel}</div>
-            <div className="big-number">{Math.max(1, Math.ceil((countdownTotal - elapsed) / 1000))}</div>
+            {signal&&<CountCue value={Math.max(1,Math.ceil((countdownTotal-elapsed)/1000))} fraction={1-elapsed/countdownTotal}/>}
           </>
         )}
         {view.phase === 'moving' && dir && (

@@ -13,3 +13,21 @@ test-results/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Local data, private credentials and review exports
+.env
+.env.*
+!.env.example
+!web/.env.demo
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*-*
+*.pem
+*.key
+web/src/ui/headband-reference.png
+web/review/
+web/health-review/
+web/UI-screenshots.zip
+web/Motion-Health.zip

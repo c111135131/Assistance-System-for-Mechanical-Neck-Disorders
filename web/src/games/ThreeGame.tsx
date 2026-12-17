@@ -11,6 +11,7 @@ import { RomCatchScene } from './scenes/RomCatchScene';
 import type { GameProgress, GameStartConfig, PauseReason, SessionResult } from './types';
 
 interface ThreeGameProps {
+  held?: boolean;
   config: GameStartConfig;
   onEnd: (result: SessionResult) => void;
   onProgress: (p: GameProgress) => void;
@@ -91,7 +92,7 @@ export function ThreeGame(props: ThreeGameProps) {
     const keydown = (event: KeyboardEvent) => {
       if (event.repeat) return;
       if (event.key === 'Escape') game.finish(true);
-      if (event.code === 'Space' && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, [contenteditable]'))) {
+      if (!callbacks.current.held && event.code === 'Space' && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, [contenteditable]'))) {
         event.preventDefault();
         game.onSpace();
       }
@@ -103,6 +104,13 @@ export function ThreeGame(props: ThreeGameProps) {
     game.start();
     stage.renderer.setAnimationLoop((time) => {
       if (contextLost || document.hidden) return;
+      // 暫停僅凍結畫面與原有時鐘，不重建場景或改變遊戲規則。
+      if (callbacks.current.held) {
+        lastFrame = lastUpdate = reportStart = nextRender = null;
+        rendered = 0;
+        reportedSamples = game.samples;
+        return;
+      }
       const interval = lastFrame === null ? 0 : time - lastFrame;
       lastFrame = time;
       const quality = budget.sample(interval);

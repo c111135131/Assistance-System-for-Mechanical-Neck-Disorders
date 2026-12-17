@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { NDI_BAND_LABEL, scoreNdi, type NdiResult } from '../../screening/ndi';
 import { NDI_ITEMS } from '../../screening/ndiItems';
-import { useSettings } from '../../state/settings';
+import {VoiceControls} from '../../voice/Controls';
+import {stopVoice,preload} from '../../voice/manager';
 import { PainScale, ProgressBar } from '../components/common';
 import { speak } from '../feedback';
 
@@ -33,14 +34,15 @@ export function PainNdiStep({ onDone }: { onDone: (r: PainNdiResult) => void }) 
   const [index, setIndex] = useState(0);
   const question = useRef<HTMLHeadingElement>(null);
   const rangeChanged = useRef(false);
-  const voice = useSettings((s) => s.voice);
-  const setSettings = useSettings((s) => s.set);
+  const [back,setBack]=useState(false);
 
   useEffect(() => {
     if (stage !== 'ndi') return;
-    question.current?.focus();
+    question.current?.focus({preventScroll:true});
+    question.current?.closest(".ndi-card")?.scrollIntoView({block:"start"});
     rangeChanged.current = false;
-    return () => window.speechSynthesis?.cancel();
+    if(NDI_ITEMS[index+1])preload(NDI_ITEMS[index+1].title);
+    return stopVoice;
   }, [stage, index]);
 
   if (stage === 'pain') {
@@ -69,7 +71,7 @@ export function PainNdiStep({ onDone }: { onDone: (r: PainNdiResult) => void }) 
   const tone = item.control === 'slider' ? SCORE_TONES[answer ?? 0] : undefined;
   const choose = (v: number | null) => {
     setAnswers((previous) => previous.map((value, questionIndex) => questionIndex === index ? v : value));
-    speak(v === null ? NOT_APPLICABLE : item.options[v], { rate: 1.05, useDefaultVoice: true });
+    speak(v === null ? NOT_APPLICABLE : item.options[v], {kind:'question'});
   };
   const answeredCount = answers.filter((a) => a !== undefined).length;
   const result = scoreNdi(answers);
@@ -79,23 +81,12 @@ export function PainNdiStep({ onDone }: { onDone: (r: PainNdiResult) => void }) 
     <div className="card ndi-card">
       <div className="row ndi-header">
         <h2 style={{ margin: 0 }}>頸部失能指數（NDI）</h2>
-        <button
-          className="btn ndi-voice"
-          type="button"
-          aria-label="語音朗讀"
-          aria-pressed={voice}
-          onClick={() => {
-            if (voice) window.speechSynthesis?.cancel();
-            setSettings({ voice: !voice });
-          }}
-        >
-          <span aria-hidden="true">{voice ? '🔊' : '🔇'}</span> 語音朗讀：{voice ? '開' : '關'}
-        </button>
+        <VoiceControls text={item.title} kind="question" auto/>
       </div>
       <div className="ndi-progress-label muted small">第 {index + 1} / {NDI_ITEMS.length} 題</div>
-      <ProgressBar value={answeredCount / NDI_ITEMS.length} />
+      <ProgressBar value={(index+1) / NDI_ITEMS.length} />
       <p className="muted small" style={{ marginTop: 8 }}>請選出最符合你「今天」情況的一項。</p>
-      <h3 id="ndi-question" ref={question} tabIndex={-1}>{item.title}</h3>
+      <div key={index} className={back?"turn back":"turn"}><h3 id="ndi-question" ref={question} tabIndex={-1}>{item.title}</h3>
       {index === 0 && (
         <svg className="ndi-neck-figure" viewBox="0 0 100 76" role="img" aria-label="頸部位置示意圖">
           <path d="M15 68c2-13 12-16 25-19l1-7c-4-5-5-12-3-20 2-9 10-15 20-14 10 0 16 7 16 16l6 9-6 3-1 9q-1 5-11 3l1 7c9 2 16 6 22 13" fill="none" stroke="var(--text-2)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -171,7 +162,7 @@ export function PainNdiStep({ onDone }: { onDone: (r: PainNdiResult) => void }) 
                 onChange={() => choose(score)}
                 onClick={() => { if (answer === score) choose(score); }}
               />
-              <span>{optionLabel(text)}</span>
+              <AnswerText text={text}/>
             </label>
           ))}
         </div>
@@ -185,11 +176,11 @@ export function PainNdiStep({ onDone }: { onDone: (r: PainNdiResult) => void }) 
         {selectedText ? <AnswerText text={selectedText} /> : item.control === 'slider' ? '拖曳滑桿或點選分數' : '點選一個選項查看說明'}
       </div>
       <div className="row" style={{ marginTop: 16 }}>
-        <button className="btn" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+        <button className="btn" onClick={() => {setBack(true);if(index)setIndex(index-1);else setStage("pain")}}>
           上一題
         </button>
         {index < NDI_ITEMS.length - 1 && (
-          <button className="btn primary" disabled={answer === undefined} onClick={() => setIndex(index + 1)}>
+          <button className="btn primary" disabled={answer === undefined} onClick={() => {setBack(false);setIndex(index + 1)}}>
             下一題
           </button>
         )}
@@ -198,6 +189,7 @@ export function PainNdiStep({ onDone }: { onDone: (r: PainNdiResult) => void }) 
             完成問卷
           </button>
         )}
+      </div>
       </div>
       {finished && result.valid && result.band && (
         <p className="muted" style={{ marginTop: 12 }}>

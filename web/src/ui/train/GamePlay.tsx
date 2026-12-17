@@ -1,3 +1,8 @@
+import {notice} from '../notice';
+import {CountCue} from '../components/CountCue';
+import {VoiceControls} from '../../voice/Controls';
+import {stopVoice} from '../../voice/manager';
+import { MusicControls } from '../Navigation';
 // 共用 3D 遊戲、HTML 操作介面與側拍鏡頭。
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PostureCamera } from '../../devices/camera/posture';
@@ -46,7 +51,11 @@ export function GamePlay({ config, onEnd, onExit }: {
   const [poseSeen, setPoseSeen] = useState(poseReady);
   const [musicSilenced, setMusicSilenced] = useState(false);
   const musicPlayer = useRef<ReturnType<typeof playGameMusic> | null>(null);
-  const playMusic = music && cameraReady && (!info.needsPose || poseReady || poseSeen) && !paused && !graphicsUnavailable;
+  const [ending,confirmEnd]=useState(false);
+  const [held,hold]=useState(false);
+  useEffect(()=>stopVoice,[]);
+  const count=message.match(/\n([123])$/);
+  const playMusic = !held && music && cameraReady && (!info.needsPose || poseReady || poseSeen) && !paused && !graphicsUnavailable;
 
   useEffect(() => EventBus.on('game:music-silence', setMusicSilenced), []);
   useEffect(() => {
@@ -118,13 +127,13 @@ export function GamePlay({ config, onEnd, onExit }: {
         if (!controller.signal.aborted) setCameraReady(true);
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setCameraError((e as Error).message);
+        if (!controller.signal.aborted) setCameraError(notice(e,'無法開啟鏡頭，請檢查權限或關閉其他使用鏡頭的程式再試。'));
       });
     return () => {
       controller.abort();
       cam.stop();
       posture.current = null;
-      window.speechSynthesis?.cancel();
+      stopVoice();
     };
   }, [info.needsPostureCamera, sideCam, cameraAttempt]);
 
@@ -161,7 +170,7 @@ export function GamePlay({ config, onEnd, onExit }: {
         {info.howTo}。{info.needsPose && '按空白鍵可以重新設定正中。'}按右下角按鈕停止。全螢幕時可按 Esc 返回。
       </p>
       <div ref={gameSurface} className={`game-wrap ${config.game === 'butterfly' ? 'butterfly' : ''} ${info.needsPostureCamera ? 'chin-tuck' : ''} ${expanded ? 'is-expanded' : ''}`}>
-        {cameraReady && !graphicsUnavailable && <ThreeGame
+        {cameraReady && !graphicsUnavailable && <ThreeGame held={held}
           config={fullConfig}
           onEnd={onEnd}
           onProgress={(p) => {
@@ -170,10 +179,10 @@ export function GamePlay({ config, onEnd, onExit }: {
           }}
           onPause={(reason) => {
             setPaused(reason);
-            if (reason === 'camera') speak(PAUSE_TEXT.camera, { duckMusic: true });
+            stopVoice();if(reason!=='hidden')speak(PAUSE_TEXT[reason],{kind:'device'});
           }}
           onResume={() => {
-            setPaused(null);
+            stopVoice();setPaused(null);
             if (info.needsPostureCamera) speak('已恢復，請繼續', { duckMusic: true });
           }}
           onStatus={setMessage}
@@ -198,12 +207,15 @@ export function GamePlay({ config, onEnd, onExit }: {
           <div className="game-hud-stats">
             <span>分數 <b>{score}</b></span>
             <span>剩餘 <b>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</b></span>
+            {!graphicsUnavailable&&cameraReady&&<button className="game-fullscreen" type="button" onClick={()=>{stopVoice();confirmEnd(false);hold(!held)}}>{held?'繼續':'暫停'}</button>}
             <button className="game-fullscreen" type="button" onClick={() => void toggleFullscreen()}>
               {fullscreen || expanded ? '退出全螢幕' : '全螢幕'}
             </button>
           </div>
         </header>
-        {message && !paused && !graphicsUnavailable && (
+        {held&&<div className="countdown">{ending?'確定要結束這次訓練嗎？':'已暫停'}<VoiceControls text={info.howTo}/><div className="pause-music"><MusicControls/></div><button className="btn primary" onClick={()=>{stopVoice();confirmEnd(false);hold(false)}}>繼續遊戲</button>{ending?<button className="btn danger" onClick={stopGame}>確認結束</button>:<button className="btn" onClick={()=>confirmEnd(true)}>結束訓練</button>}</div>}
+        {count&&!held&&!paused&&<div className="countdown cue-overlay"><span>{message.split('\n')[0]}</span><CountCue value={Number(count[1])} fraction={Number(count[1])/3}/></div>}
+        {message && !count && !held && !paused && !graphicsUnavailable && (
           <p className="game-live-cue" role="status">{message}</p>
         )}
         {graphicsUnavailable && (

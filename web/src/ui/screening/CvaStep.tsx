@@ -1,3 +1,5 @@
+import {notice} from '../notice';
+import {VoiceControls} from '../../voice/Controls';
 // 頭部前傾角（CVA）：側拍 → 凍結畫面 → 拖曳耳屏與 C7 兩點微調 → 量 3 次取平均。
 // 只存點的座標與角度，不存影像。使用者每次微調 C7 都會累積成擬合資料（本機）。
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
@@ -112,7 +114,7 @@ export function CvaStep({ onDone, onSkip, onStop }: { onDone: (r: CvaResult) => 
         });
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setError((e as Error).message);
+        if (!controller.signal.aborted) setError(notice(e,'無法開啟鏡頭，請檢查權限或關閉其他使用鏡頭的程式再試。'));
       });
     return () => {
       controller.abort();
@@ -183,7 +185,7 @@ export function CvaStep({ onDone, onSkip, onStop }: { onDone: (r: CvaResult) => 
   if (summary) {
     return (
       <div className="card">
-        <h2>頭部前傾角量測完成</h2>
+        <h2 className="success-title">頭部前傾角量測完成</h2><VoiceControls text="頭部前傾角量測完成" kind="completion" auto/>
         <p>
           CVA 平均 <b>{summary.meanDeg.toFixed(1)}°</b>（{summary.n} 次，標準差 {summary.sdDeg.toFixed(1)}°）。
           {summary.meanDeg < cvaCutoffDeg ? `低於 ${cvaCutoffDeg}°，有頭部前傾的傾向。` : `在 ${cvaCutoffDeg}° 以上。`}
@@ -203,6 +205,7 @@ export function CvaStep({ onDone, onSkip, onStop }: { onDone: (r: CvaResult) => 
           已量 {measurements.length} / {REPEATS} 次
         </span>
       </div>
+      <VoiceControls text={frozen?'畫面已凍結':guide} kind="action"/>
       {error && <div className="alert warn">{error}</div>}
 
       {!frozen && (

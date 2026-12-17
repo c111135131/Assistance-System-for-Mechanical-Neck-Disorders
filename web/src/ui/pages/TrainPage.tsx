@@ -1,3 +1,9 @@
+import {SilkCover} from '../train/SilkCover';
+import {notice} from '../notice';
+import {VoiceControls} from '../../voice/Controls';
+import {copy} from '../../voice/catalog';
+import {stopVoice} from '../../voice/manager';
+import {Ring} from '../MotionParts';
 // 訓練：選遊戲 → 快速安全檢查 → 訓練前疼痛 → 遊戲 → 訓練後疼痛 → 結果（經驗值、徽章、下次難度）。
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -8,9 +14,9 @@ import { GAME_IDS, type SessionResult } from '../../games/types';
 import { availableSkin, SKINS, SKIN_TIERS } from '../../games/skins';
 import { poseHub } from '../../core/pose/PoseHub';
 import { ALGO_VERSION } from '../../screening/report';
-import { QUICK_CHECK_QUESTIONS, allAnswered } from '../../screening/redFlags';
+import { QUICK_CHECK_QUESTIONS } from '../../screening/redFlags';
 import { difficultyCap, levelOf, shouldRetestRom } from '../../training/difficulty';
-import { applySession, badgeById, taipeiDate, type ApplySessionResult } from '../../training/gamification';
+import { applySession, currentStreak, badgeById, taipeiDate, type ApplySessionResult } from '../../training/gamification';
 import { dailyMissions, missionProgress } from '../../training/missions';
 import { trainingPlanner } from '../../training/planner';
 import {
@@ -35,19 +41,23 @@ import type { GraphicsMode } from '../../games/three/graphicsQuality';
 import { useUserData, type UserData } from '../useUserData';
 
 export function TrainPage() {
-  const { data, error, loading, reload } = useUserData(40, true);
+  const { data, error, loading, reload,limited } = useUserData(40, true);
   const [params] = useSearchParams();
-  const [game, setGame] = useState<GameId | null>((params.get('game') as GameId) || null);
+  const requested=params.get('game') as GameId;
+  const [game,setGame]=useState<GameId|null>(GAME_IDS.includes(requested)?requested:null);
+  const [round,nextRound]=useState(0);
+  useEffect(()=>{window.scrollTo(0,0)},[game,round]);
 
   if (loading && (!data || !game)) return <p className="muted">載入中…</p>;
-  if (error) return <div className="alert danger">{error}</div>;
+  if (error) return <div role="alert" className="alert danger">{error} <button className="btn" onClick={reload}>重試</button></div>;
   if (!data) return null;
 
-  if (game) return <SessionRunner key={game} data={data} game={game} onExit={() => { setGame(null); void reload(); }} />;
+  if(limited)return <><div className="alert warn">後端缺少訓練天數與結算資訊，目前只能查看任務及遊戲。請連接新版伺服器再開始。<button className="btn" onClick={reload}>重試</button></div><GamePicker limited data={data} onPick={setGame}/></>;
+  if (game) return <SessionRunner key={game+round} again={()=>{void reload().then(()=>nextRound(n=>n+1))}} data={data} game={game} onExit={() => { setGame(null); void reload(); }} />;
   return <GamePicker data={data} onPick={setGame} />;
 }
 
-function GamePicker({ data, onPick }: { data: UserData; onPick: (g: GameId) => void }) {
+function GamePicker({ data, onPick,limited }: {limited?:boolean; data: UserData; onPick: (g: GameId) => void }) {
   const { profile, sessions, uid } = data;
   const today = taipeiDate(new Date());
   const rec = trainingPlanner({ sessions, screening: data.latestScreening, latestScreening: profile.latestScreening, difficulty: profile.difficulty });
@@ -56,6 +66,8 @@ function GamePicker({ data, onPick }: { data: UserData; onPick: (g: GameId) => v
     .filter((s) => taipeiDate(new Date(s.createdAt)) === today)
     .map((s) => ({ game: s.game, durationSec: s.durationSec, performance: s.performance, score: s.score, metrics: {}, stoppedEarly: s.stoppedEarly }));
   const blocked = profile.latestScreening?.redFlagPositive;
+  const [selected,pick]=useState<GameId>(rec.game??GAME_IDS[0]);
+  const completed=missions.filter(m=>missionProgress(m,todayResults).done).length;
 
   return (
     <div>
@@ -72,7 +84,7 @@ function GamePicker({ data, onPick }: { data: UserData; onPick: (g: GameId) => v
       )}
 
       <div className="card mission-panel">
-        <h2>今日任務</h2>
+        <div><h2>今日任務</h2><Ring percent={Math.round(completed*100/missions.length)}/></div>
         <div className="mission-list">
           {missions.map((m) => {
             const p = missionProgress(m, todayResults);
@@ -89,14 +101,20 @@ function GamePicker({ data, onPick }: { data: UserData; onPick: (g: GameId) => v
         </div>
       </div>
 
+      <div className="row training-links">連續訓練 {currentStreak(profile.progress,today)} 天<Link to="/plan">每週計畫 ↗</Link><Link to="/progress">個人紀錄 ↗</Link></div>
+      <div className="picker">{GAME_IDS.map((g,i)=><button key={g} aria-pressed={selected===g} onClick={()=>pick(g)}><small>0{i+1}</small> {GAME_INFO[g].name}</button>)}</div>
       <div className="level-grid">
         {GAME_IDS.map((g) => {
           const info = GAME_INFO[g];
           const d = profile.difficulty[g] ?? 0.3;
           return (
-            <article className="card level-card game-theme" key={g} data-game={g} aria-labelledby={`level-${g}`}>
-              <div className="level-cover">
-                <img src={info.artwork} alt="" decoding="async" />
+            <article data-selected={selected===g} className="card level-card game-theme" key={g} data-game={g} aria-labelledby={`level-${g}`}>
+              <div className="level-cover" tabIndex={0} aria-label={info.name+" 封面，按空白鍵播放動畫"} onPointerMove={e=>{
+                if(e.pointerType!=='mouse')return;
+                const b=e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty('--tilt',((e.clientX-b.left)/b.width-.5)*7+'deg')
+              }} onPointerLeave={e=>e.currentTarget.style.setProperty('--tilt','0deg')}>
+                <SilkCover game={g}/>
                 <div className="level-cover-title">
                   <div>
                     <p>{info.exercise}</p>
@@ -111,10 +129,11 @@ function GamePicker({ data, onPick }: { data: UserData; onPick: (g: GameId) => v
                 {info.needsPostureCamera && <p className="muted small">需要側拍鏡頭</p>}
                 <button
                   className="btn level-start"
-                  disabled={!!blocked}
+                  disabled={!!blocked||limited}
                   onClick={() => {
                     unlockAudio();
-                    onPick(g);
+                    if(document.startViewTransition&&!document.documentElement.classList.contains('quiet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(()=>onPick(g));
+                    else onPick(g);
                   }}
                 >
                   開始<span aria-hidden="true">→</span>
@@ -134,9 +153,10 @@ function formatProgress(kind: string, v: number): string {
   return String(v);
 }
 
-function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; onExit: () => void }) {
+function SessionRunner({ data, game, onExit,again }: { again:()=>void; data: UserData; game: GameId; onExit: () => void }) {
   const { profile, uid, sessions } = data;
-  const kind = useDevice((s) => s.kind);
+  const input = useDevice((s) => s.kind);
+  const kind = game==='chinTuck' && input!=='ble'?'camera':input;
   const ndiBand = data.latestScreening?.ndi?.band ?? null;
   const [flow, setFlow] = useState<SessionFlowState>(() =>
     startSession({
@@ -146,6 +166,7 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
     }),
   );
   const [quick, setQuick] = useState<Record<string, boolean>>({});
+  useEffect(()=>{window.scrollTo(0,0)},[flow.step]);
   const [showIntro, setShowIntro] = useState(true);
   const [graphicsMode, setGraphicsMode] = useState<GraphicsMode>('auto');
   const [skinDays, setSkinDays] = useState(data.trainingDays[game] ?? 0);
@@ -159,10 +180,11 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
 
   useEffect(() => {
     if (flow.step !== 'painAfter') return;
-    if (game === 'chinTuck') speak('訓練已結束，請放鬆');
+
     if (game === 'relocation') {
       beep('done');
-      speak('訓練已結束，可以張開眼睛', { useDefaultVoice: true });
+      speak('訓練已結束，可以張開眼睛', {kind:'safety'});
+      return stopVoice;
     }
   }, [game, flow.step]);
 
@@ -190,7 +212,7 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
       await getRepo().updateProfile(uid, { skins: { [game]: tier } });
       setSkin(tier);
     } catch (e) {
-      setSkinError(`造型套用失敗：${(e as Error).message}`);
+      setSkinError(`造型套用失敗：${notice(e)}`);
     } finally {
       setSkinPending(false);
     }
@@ -214,8 +236,8 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
       schemaVersion: SCHEMA_VERSION,
       algoVersion: ALGO_VERSION,
       source: kind ?? 'mock',
-      imu,
-      mount: poseHub.mountState,
+      imu:kind==='camera'?'camera':imu,
+      mount: kind==='camera'?'not-needed':poseHub.mountState,
       createdAt: now.toISOString(),
       game,
       durationSec: rec.durationSec,
@@ -234,7 +256,8 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
       setSkinDays(saved.daysAfter);
       setNewSkins(SKIN_TIERS.filter((tier) => saved.daysBefore < tier && saved.daysAfter >= tier));
     } catch (e) {
-      setSaveError(`紀錄沒有存成功：${(e as Error).message}`);
+      setSaveError(`紀錄沒有存成功：${notice(e)}`);
+      return;
     }
     setOutcome({ ...applied, retest });
   };
@@ -253,7 +276,7 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
 
       {flow.step === 'blocked' && (
         <div className="card">
-          <h2>先暫停訓練</h2>
+          <h2>先暫停訓練</h2><VoiceControls text={copy.blocked} kind="safety" auto/>
           <div className="alert danger">{flow.blockedReasons.join('；')}</div>
           <p>出現新的手臂麻木無力或轉頭頭暈時，請先就醫確認，今天不要做頸部運動。</p>
         </div>
@@ -262,16 +285,13 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
       {flow.step === 'quickCheck' && showIntro && (
         <GameIntro game={game} graphicsMode={graphicsMode} onGraphicsModeChange={setGraphicsMode}
           skin={skin} skinDays={skinDays} skinPending={skinPending} skinError={skinError}
-          onSkinChange={(tier) => void equipSkin(tier)} onContinue={() => setShowIntro(false)} />
+          onSkinChange={(tier) => void equipSkin(tier)} onContinue={() => {setShowIntro(false);window.scrollTo(0,0)}} />
       )}
 
       {flow.step === 'quickCheck' && !showIntro && (
         <div className="card">
           <h2>{info.name}・開始前的安全確認</h2>
-          <YesNoList questions={QUICK_CHECK_QUESTIONS} answers={quick} onChange={setQuick} />
-          <button className="btn primary big" style={{ marginTop: 16 }} disabled={!allAnswered(quick, QUICK_CHECK_QUESTIONS)} onClick={() => setFlow(answerQuickCheck(flow, quick))}>
-            下一步
-          </button>
+          <YesNoList questions={QUICK_CHECK_QUESTIONS} answers={quick} onChange={setQuick} onDone={()=>setFlow(answerQuickCheck(flow,quick))} />
         </div>
       )}
 
@@ -321,6 +341,7 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
 
       {flow.step === 'painAfter' && (
         <div className="card">
+          {game==='relocation'&&<p>訓練已結束，可以張開眼睛</p>}
           {flow.result && (
             <p>
               這局表現 <b>{Math.round(flow.result.performance * 100)}%</b>・分數 {flow.result.score}
@@ -345,7 +366,9 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
 
       {flow.step === 'done' && (
         <div className="card result-panel game-theme" data-game={game}>
-          <h2>完成！</h2>
+          <h2 className="success-title">完成！</h2><p>{copy.gameDone}</p><VoiceControls text={copy.gameDone} kind="completion" auto/>
+          {flow.result&&<p className="scoreline">{info.name}　{flow.result.score} 分 · {Math.round(flow.result.performance*100)}%　{flow.result.stoppedEarly?'提前結束':''}</p>}
+          {!outcome&&!saveError&&<p role="status">正在儲存本次紀錄…</p>}
           {saveError && <div className="alert warn">{saveError}</div>}
           {flow.painIncreased && <div className="alert warn">疼痛比開始前高 2 分以上，下次會自動降低難度。今天請多休息；疼痛持續請諮詢專業人員。</div>}
           {outcome && (
@@ -395,7 +418,7 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
             </section>
           )}
           <div className="row">
-            <button className="btn primary" disabled={skinPending} onClick={onExit}>
+            <button className="btn primary" disabled={skinPending||!outcome||!!saveError} onClick={again}>
               再玩一局
             </button>
             <Link className="btn" to="/progress">

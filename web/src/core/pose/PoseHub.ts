@@ -6,27 +6,6 @@ import { PoseProcessor } from './PoseProcessor';
 import { Emitter, type HeadAngles, type HeadPoseSource, type SourceStatus } from './types';
 
 const STALE_MS = 500;
-const MOUNT_STORAGE_KEY = 'neckrehab.mount';
-
-function loadStoredMount(): Quat | null {
-  try {
-    const raw = localStorage.getItem(MOUNT_STORAGE_KEY);
-    if (!raw) return null;
-    const q = JSON.parse(raw);
-    return Array.isArray(q) && q.length === 4 && q.every((v) => typeof v === 'number') ? (q as unknown as Quat) : null;
-  } catch {
-    return null;
-  }
-}
-
-function storeMount(q: Quat): void {
-  try {
-    localStorage.setItem(MOUNT_STORAGE_KEY, JSON.stringify(q));
-  } catch {
-    // 無痕模式等情況存不了，下次重新校正即可
-  }
-}
-
 export type MountState = 'not-needed' | 'calibrated' | 'stored' | 'preset';
 
 export class PoseHub {
@@ -51,10 +30,9 @@ export class PoseHub {
     this.processor = new PoseProcessor(src?.caps.needsMountCalibration ?? false);
     if (src?.kind === 'ble') this.processor.rotationScale = this.rotationScale;
     if (src?.caps.needsMountCalibration) {
-      // 只有真的頭帶記住裝戴方向；虛擬頭帶每次連線的戴法都不同
-      const stored = src.kind === 'ble' ? loadStoredMount() : null;
-      this.processor.mount = stored ?? PRESET_BACK_OF_HEAD;
-      this.mountState = stored ? 'stored' : 'preset';
+      // 等選定使用者和實體裝置後，再還原該組合的校正。
+      this.processor.mount = PRESET_BACK_OF_HEAD;
+      this.mountState = 'preset';
     } else {
       this.mountState = 'not-needed';
     }
@@ -69,8 +47,15 @@ export class PoseHub {
       );
       this.staleTimer = setInterval(() => this.checkStale(), 100);
     }
-    this.setStatus({ state: 'idle' });
+    this.status = { state: "idle" };
+    this.setStatus(this.status);
     this.sourceEmitter.emit(src);
+  }
+
+  restoreMount(mount: Quat): void {
+    if (this.source?.kind !== 'ble' || this.mountState !== 'preset') return;
+    this.processor.setMount(mount);
+    this.mountState = 'stored';
   }
 
   async connect(): Promise<void> {
@@ -112,7 +97,7 @@ export class PoseHub {
     if (r.ok) {
       this.processor.setMount(r.qSH);
       this.mountState = 'calibrated';
-      if (this.source?.kind === 'ble') storeMount(r.qSH);
+
     }
     return r;
   }
