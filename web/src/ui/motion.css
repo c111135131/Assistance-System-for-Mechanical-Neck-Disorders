@@ -80,11 +80,11 @@ body:has(dialog[open]){overflow:hidden}
 @keyframes enter{from{opacity:0;clip-path:inset(0 0 22%)}to{opacity:1;clip-path:inset(0)}}
 .opening{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#050505;color:white;pointer-events:none;animation:exit .62s 1.25s forwards}
 .opening button{pointer-events:auto;position:absolute;right:5%;bottom:8%}
-.opening i{font:italic clamp(70px,14vw,220px) Georgia;animation:word 1.22s both}
-.opening svg{position:absolute;width:78%;animation:silk 1.2s .55s both}
+.opening i{font:italic clamp(70px,14vw,220px) Georgia;will-change:transform,opacity;animation:word 1.22s both}
+.opening svg{position:absolute;width:78%;will-change:transform,opacity;animation:silk 1.2s .55s both}
 @keyframes exit{to{opacity:0;visibility:hidden}}
-@keyframes word{0%{opacity:0;transform:perspective(480px) rotateX(68deg) translateY(50px);letter-spacing:-.22em}55%{opacity:1;transform:none}100%{opacity:0;letter-spacing:.1em;transform:scaleY(.05)}}
-@keyframes silk{0%{opacity:0;transform:scale(.3,.02)}50%{opacity:.7}100%{opacity:0;transform:translateX(23%) rotate(-72deg) scale(.68,2)}}
+@keyframes word{0%{opacity:0;transform:translate3d(0,30px,0) scale(.78,.55)}55%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.09,.05)}}
+@keyframes silk{0%{opacity:0;transform:scale(.55,.13)}50%{opacity:.7}100%{opacity:0;transform:translate3d(20%,0,0) rotate(-62deg) scale(.78,1.15)}}
 .pending{margin:20vh auto;text-align:center;font-size:1.3rem}
 .pending:before{content:'';display:block;height:2px;background:currentColor;width:90px;margin:20px auto;animation:pulse 1s infinite alternate}
 @keyframes pulse{to{opacity:.32;scale:.8}}
@@ -333,9 +333,8 @@ body:has(dialog[open]){overflow:hidden}
  .guide article,.medals article,.studio .level-card[data-selected=false]{animation:appear .5s linear backwards;animation-timeline:view();animation-range:entry 0% entry 35%}
 }
 @media(prefers-reduced-motion:no-preference){
- .studio:has(.opening) .bar,.studio:has(.opening) .mast h1,.studio:has(.opening) .calls{animation:appear .45s 1.33s backwards}
- .studio:has(.opening) .calls{animation-delay:1.48s}
- .studio:has(.opening) .sculpt.home{animation:enter .7s 1.1s backwards}
+ .studio:has(.opening) .bar,.studio:has(.opening) .mast{animation:appear .48s 1.22s var(--ease) backwards}
+ .studio:has(.opening) .sculpt.home{animation:appear .52s 1.16s var(--ease) backwards}
 }
 @media(max-width:540px){
  .studio .game-wrap .game-live-cue{padding:6px 10px;font-size:.86rem;max-width:92%}

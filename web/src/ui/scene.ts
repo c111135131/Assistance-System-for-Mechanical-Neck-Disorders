@@ -13,15 +13,26 @@ export function mount(canvas:HTMLCanvasElement,mode:Mode,reduce:boolean,light:bo
  const ctx=renderer?null:canvas.getContext('2d');
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,50);
  cam.position.z=8;
- const pos:number[]=[],props:number[]=[];
- for(const {points,light:lum,gear} of lines){
-  for(let i=1;i<points.length;i++)for(const j of [i-1,i]){
-   pos.push(...points[j].toArray());props.push(lum,+gear,j/(points.length-1));
-  }
- }
+ // Adjacent segments share their endpoints. Avoid allocating an array per vertex.
  const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
- geo.setAttribute('filament',new T.Float32BufferAttribute(props,3));
+ if(renderer){
+  const count=lines.reduce((n,line)=>n+line.points.length,0);
+  const pos=new Float32Array(count*3),props=new Float32Array(count*3);
+  const indices=new Uint32Array((count-lines.length)*2);
+  let vertex=0,index=0;
+  for(const {points,light:lum,gear} of lines){
+   for(let j=0;j<points.length;j++,vertex++){
+    points[j].toArray(pos,vertex*3);
+    props[vertex*3]=lum;
+    props[vertex*3+1]=+gear;
+    props[vertex*3+2]=j/(points.length-1);
+    if(j){indices[index++]=vertex-1;indices[index++]=vertex}
+   }
+  }
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));
+  geo.setAttribute('filament',new T.BufferAttribute(props,3));
+  geo.setIndex(new T.BufferAttribute(indices,1));
+ }
  const uniforms={time:{value:0},gear:{value:0},live:{value:+live},dark:{value:+!light}};
  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms,
  vertexShader:`attribute vec3 filament;uniform float time,gear,live;varying float intensity;
@@ -78,11 +89,14 @@ export function mount(canvas:HTMLCanvasElement,mode:Mode,reduce:boolean,light:bo
     if(next!==zoom){e.preventDefault();zoom=next}
    },{...opts,passive:false});
  }
+ // Warm up once under the opening, then keep the first frame until it leaves.
+ const opening=mode==='home'&&!live?document.querySelector('.opening'):null;
  let dirty=true;
  const v=new T.Vector3();
  function draw(ms:number){
    frame=requestAnimationFrame(draw);
    if(!visible||document.hidden||!w||!h||ms-last<(ctx?50:small?30:14))return;
+   if(opening?.isConnected&&!dirty)return;
    last=ms;
    if(reduce&&!live&&!dirty&&yaw===target&&zoom*(focus?1.17:1)===scale)return;
    dirty=false;
