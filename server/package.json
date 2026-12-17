@@ -1,0 +1,24 @@
+{
+  "name": "neck-rehab-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "本機伺服器：SQLite 資料庫、網頁、AI 教練的 Gemini 代理",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "~5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  }
+}
