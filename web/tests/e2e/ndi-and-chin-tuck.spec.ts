@@ -11,6 +11,40 @@ async function createUser(page: Page, name: string) {
   await page.getByRole('button', { name: '同意並開始' }).click();
 }
 
+async function observeMusic(page: Page, musicVolume?: number) {
+  await page.addInitScript((initialVolume) => {
+    if (initialVolume !== undefined) {
+      localStorage.setItem('neckrehab.settings', JSON.stringify({ musicVolume: initialVolume }));
+    }
+    const playing = new Set<AudioBufferSourceNode>();
+    const gains = new WeakMap<AudioBufferSourceNode, GainNode>();
+    Reflect.set(window, 'testPlayingMusic', () => Array.from(playing, (source) => ({
+      duration: source.buffer?.duration,
+      state: source.context.state,
+      volume: gains.get(source)?.gain.value,
+    })));
+    AudioBufferSourceNode.prototype.connect = new Proxy(AudioBufferSourceNode.prototype.connect, {
+      apply(connect, source: AudioBufferSourceNode, args) {
+        if (args[0] instanceof GainNode) gains.set(source, args[0]);
+        return Reflect.apply(connect, source, args);
+      },
+    });
+    const start = AudioBufferSourceNode.prototype.start;
+    const stop = AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (this.loop) playing.add(this);
+    };
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      stop.apply(this, args);
+      playing.delete(this);
+    };
+  }, musicVolume);
+  return () => page.evaluate(() => (
+    Reflect.get(window, 'testPlayingMusic') as () => { duration: number; state: string; volume: number }[]
+  )());
+}
+
 test('預設為明亮模式，切換夜間後三個分頁和重新整理都保留選擇', async ({ page }) => {
   await createUser(page, '主題切換測試');
   const gear = page.getByRole('button', { name: '裝置與設定' });
@@ -221,6 +255,7 @@ test('NDI 短標籤、選項朗讀、語音清理與不適用計分', async ({ p
 });
 
 test('暗中尋寶：3D 寶藏、閉眼、歸位揭曉及 HTML 計分', async ({ page }) => {
+  const playingMusic = await observeMusic(page, 50);
   const name = '3D 暗中尋寶測試';
   await createUser(page, name);
   const users = await (await page.request.get('/api/users')).json() as { id: string; displayName: string }[];
@@ -255,17 +290,24 @@ test('暗中尋寶：3D 寶藏、閉眼、歸位揭曉及 HTML 計分', async ({
   await expect(page.locator('.game-hud')).toContainText('暗中尋寶');
   const prompt = page.locator('.game-live-cue');
   await expect(prompt).toContainText('把光球移到寶藏');
+  await expect.poll(async () => (await playingMusic())[0]?.volume).toBeCloseTo(0.0425, 3);
   await page.mouse.move(target.x, target.y);
   await expect(prompt).toContainText('慢慢回到正中');
   await page.mouse.move(center.x, center.y);
   await expect(prompt).toContainText('請閉眼');
+  await expect.poll(async () => (await playingMusic())[0]?.volume).toBeLessThan(0.002);
   await page.mouse.move(target.x, target.y);
   await expect(prompt).toContainText(/誤差 [\d.]+°/);
+  await expect.poll(async () => (await playingMusic())[0]?.volume).toBeCloseTo(0.0425, 2);
   await expect(page.locator('.game-hud-stats')).toContainText(/分數 [1-9]\d*/);
   await page.getByRole('button', { name: '停止並結束' }).click();
   await expect(page.getByText('結束後，頸部的疼痛是幾分？')).toBeVisible();
 });
 test('接星星與追蝴蝶以 3D 場景運行並保留共用 HUD', async ({ page }) => {
+  const playingMusic = await observeMusic(page);
+  const currentVolume = async () => (await playingMusic())[0]?.volume;
+  const gear = page.getByRole('button', { name: '裝置與設定' });
+  const slider = page.getByRole('slider', { name: 'BGM 音量' });
   await page.addInitScript(() => {
     const raf = window.requestAnimationFrame.bind(window);
     const cancel = window.cancelAnimationFrame.bind(window);
@@ -290,6 +332,7 @@ test('接星星與追蝴蝶以 3D 場景運行並保留共用 HUD', async ({ pag
     const sourcePicker = page.locator('.training-input');
     const qualityPicker = page.getByRole('combobox', { name: '畫質' });
     await expect(qualityPicker).toHaveValue('auto');
+    expect(await playingMusic()).toEqual([]);
     if (manual) await qualityPicker.selectOption('low');
     if (game === 'romCatch') {
       await expect(continueButton).toBeDisabled();
@@ -318,6 +361,15 @@ test('接星星與追蝴蝶以 3D 場景運行並保留共用 HUD', async ({ pag
       await page.keyboard.press('Escape');
       await expect(stage.getByRole('button', { name: '全螢幕', exact: true })).toBeVisible();
       await expect(canvas).toBeVisible();
+      await expect.poll(playingMusic).toMatchObject([{ duration: 19.2, state: 'running' }]);
+      await gear.click();
+      await expect(slider).toHaveValue('100');
+      await slider.press('Home');
+      await expect.poll(currentVolume).toBeLessThan(0.002);
+      for (let step = 0; step < 10; step++) await slider.press('ArrowRight');
+      await expect(slider).toHaveValue('50');
+      await expect.poll(currentVolume).toBeCloseTo(0.05, 3);
+      await gear.click();
     }
     const stats = page.locator('.game-performance [data-quality]');
     if (manual) {
@@ -330,15 +382,41 @@ test('接星星與追蝴蝶以 3D 場景運行並保留共用 HUD', async ({ pag
       await expect(stats).toHaveAttribute('data-quality', 'low');
       await expect(stats).toContainText(manual ? '手動・' : '自動・');
       await expect(stats).toContainText(/畫面 [1-9]\d* FPS・姿態 [1-9]\d* Hz/);
+      await expect.poll(playingMusic).toMatchObject([{ duration: 20, state: 'running' }]);
+      await expect.poll(currentVolume).toBeCloseTo(0.06, 3);
+      if (manual) {
+        await gear.click();
+        const toggle = page.getByRole('button', { name: '背景音樂（BGM）' });
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        await toggle.click();
+        await expect.poll(playingMusic).toEqual([]);
+        const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('neckrehab.settings') ?? '{}'));
+        expect(saved).toMatchObject({ music: false, musicVolume: 50, voice: true, sound: true });
+        await toggle.click();
+        await expect.poll(playingMusic).toMatchObject([{ duration: 20, state: 'running' }]);
+        await expect.poll(currentVolume).toBeCloseTo(0.06, 3);
+      }
     }
     await page.getByRole('button', { name: '停止並結束' }).click();
     await expect(canvas).toHaveCount(0);
+    await expect.poll(playingMusic).toEqual([]);
     await page.getByRole('button', { name: /回到遊戲列表/ }).click();
   }
+  await page.reload();
+  await gear.click();
+  await expect(slider).toHaveValue('50');
 });
 
 test('縮下巴在遊戲提示框內顯示即時鏡頭', async ({ page }) => {
+  const playingMusic = await observeMusic(page, 50);
   await page.addInitScript(() => {
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: class extends EventTarget { constructor(readonly text: string) { super(); } },
+    });
+    Object.defineProperty(window.speechSynthesis, 'getVoices', { value: () => [{ lang: 'zh-TW' }] });
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      value: (utterance: SpeechSynthesisUtterance) => Reflect.set(window, 'testLatestSpeech', utterance),
+    });
     const media = navigator.mediaDevices;
     const open = media.getUserMedia.bind(media);
     let requests = 0;
@@ -415,7 +493,13 @@ test('縮下巴在遊戲提示框內顯示即時鏡頭', async ({ page }) => {
   await expect(preview).toBeVisible();
   await expect(frame.getByRole('img', { name: '已偵測點位：鼻尖、耳朵、肩膀' })).toBeVisible();
   expect((await preview.boundingBox())!.y).toBeLessThan((await frame.locator('canvas').boundingBox())!.y);
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'testLatestSpeech')?.text)).toContain('自然坐好');
+  await expect.poll(playingMusic).toMatchObject([{ duration: 32, state: 'running' }]);
+  await expect.poll(async () => (await playingMusic())[0]?.volume).toBeCloseTo(0.00825, 3);
+  await page.evaluate(() => Reflect.get(window, 'testLatestSpeech').dispatchEvent(new Event('end')));
+  await expect.poll(async () => (await playingMusic())[0]?.volume).toBeCloseTo(0.0375, 2);
   await page.getByRole('button', { name: '停止並結束' }).click();
   await expect(page.locator('video[aria-label="即時攝影機畫面"]')).toHaveCount(0);
+  await expect.poll(playingMusic).toEqual([]);
 });
 

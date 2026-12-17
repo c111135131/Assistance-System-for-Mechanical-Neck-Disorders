@@ -292,6 +292,7 @@ function SessionRunner({ data, game, onExit }: { data: UserData; game: GameId; o
             style={{ marginTop: 16 }}
             disabled={pain === null}
             onClick={() => {
+              unlockAudio();
               setFlow(setPainBefore(flow, pain!));
               setPain(null);
             }}

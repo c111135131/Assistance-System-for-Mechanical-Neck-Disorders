@@ -19,6 +19,7 @@ import type { PauseReason, SessionResult } from '../types';
 
 const REST_MS = 5000;
 const FAIL_RETRY_MS = 2500;
+const VOICE_CUE = { duckMusic: true };
 const CALIB_TEXT = {
   neutral: '自然坐好、看前方，保持不動',
   tuck: '下巴水平往後收，保持不動',
@@ -105,7 +106,7 @@ export class ChinTuckScene extends RehabScene {
           this.setMessage(`校正：${CALIB_TEXT[phase]}`);
           if (phase !== this.spokenCalibration) {
             this.spokenCalibration = phase;
-            speak(CALIB_TEXT[phase]);
+            speak(CALIB_TEXT[phase], VOICE_CUE);
           }
         }
         break;
@@ -126,12 +127,12 @@ export class ChinTuckScene extends RehabScene {
         this.pitchWarn = !check.ok && check.reason === 'pitch';
         if (this.pitchWarn && !wasPitchWarning && this.stepMs - this.lastPitchCueMs >= 2500) {
           this.lastPitchCueMs = this.stepMs;
-          speak('頭保持水平，下巴往後收');
+          speak('頭保持水平，下巴往後收', VOICE_CUE);
         }
         const u = this.tracker.update(f.t, r, targetRetraction(this.cal, this.d), check.ok);
         if (u.heldMs > 0 && !this.announcedHold) {
           this.announcedHold = true;
-          speak('到達目標，請維持');
+          speak('到達目標，請維持', VOICE_CUE);
         }
         this.ratio = u.ratio;
         this.heldMs = u.heldMs;
@@ -167,13 +168,13 @@ export class ChinTuckScene extends RehabScene {
       this.spokenCalibration = null;
     } else if (step === 'failed') {
       this.setMessage('沒有偵測到收下巴動作\n請確認側面鏡頭看得到耳朵與肩膀，馬上重新校正');
-      speak('未偵測到動作，請重新校正');
+      speak('未偵測到動作，請重新校正', VOICE_CUE);
     } else if (step === 'hold') {
       this.setMessage(`第 ${this.repsDone + 1} / ${this.repsTarget} 次：下巴往後收，維持到圓圈填滿`);
-      speak(`第 ${this.repsDone + 1} 次，下巴水平往後收`);
+      speak(`第 ${this.repsDone + 1} 次，下巴水平往後收`, VOICE_CUE);
     } else if (step === 'rest') {
       this.setMessage('很好！放鬆休息 5 秒');
-      speak('放鬆休息五秒');
+      speak('放鬆休息五秒', VOICE_CUE);
     }
   }
 

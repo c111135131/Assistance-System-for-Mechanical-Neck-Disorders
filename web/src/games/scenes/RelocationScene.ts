@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp } from '../../core/math/filters';
 import { beep, speak } from '../../ui/feedback';
+import { EventBus } from '../EventBus';
 import { cursorDistance, headCursor } from '../headCursor';
 import { chargeRing, glowBall, place, setCharge } from '../three/Stage3D';
 import type { SessionResult } from '../types';
@@ -141,12 +142,14 @@ export class RelocationScene extends RehabScene {
   }
 
   private go(step: Phase, message: string): void {
+    const wasDark = this.step === 'dark';
     this.step = step;
     this.stepMs = 0;
     this.holdMs = 0;
     this.stillSince = null;
     this.lastSample = -Infinity;
     this.stage.setDark(step === 'dark');
+    if (wasDark !== (step === 'dark')) EventBus.emit('game:music-silence', step === 'dark');
     this.setMessage(message);
     this.draw();
   }

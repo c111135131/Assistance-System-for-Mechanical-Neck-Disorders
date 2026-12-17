@@ -8,6 +8,8 @@ export interface LocalSettings {
   sideCameraDeviceId: string | null;
   voice: boolean;
   sound: boolean;
+  music: boolean;
+  musicVolume: number;
   /** 大字模式 */
   largeText: boolean;
   theme: 'dark' | 'light';
@@ -29,6 +31,8 @@ const DEFAULTS: LocalSettings = {
   sideCameraDeviceId: null,
   voice: true,
   sound: true,
+  music: true,
+  musicVolume: 100,
   largeText: false,
   theme: 'light',
   aiCoach: true,

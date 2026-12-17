@@ -1,6 +1,7 @@
 // 共用 3D 遊戲、HTML 操作介面與側拍鏡頭。
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PostureCamera } from '../../devices/camera/posture';
+import { EventBus } from '../../games/EventBus';
 import { ThreeGame, stopGame, type GamePerformance } from '../../games/ThreeGame';
 import { GAME_INFO } from '../../games/gameInfo';
 import type { GameStartConfig, PauseReason, SessionResult } from '../../games/types';
@@ -8,7 +9,7 @@ import { frameFromLandmarks } from '../../screening/cva/chinTuckMetric';
 import { useDevice } from '../../state/device';
 import { useSettings } from '../../state/settings';
 import { StopButton } from '../components/common';
-import { speak } from '../feedback';
+import { playGameMusic, speak } from '../feedback';
 import { ChinTuckPreview } from './ChinTuckPreview';
 
 const PAUSE_TEXT: Record<PauseReason, string> = {
@@ -28,6 +29,7 @@ export function GamePlay({ config, onEnd, onExit }: {
   const [fullscreen, setFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const sideCam = useSettings((s) => s.sideCameraDeviceId ?? s.cameraDeviceId);
+  const music = useSettings((s) => s.music);
   const kind = useDevice((s) => s.kind);
   const status = useDevice((s) => s.status);
   const posture = useRef<PostureCamera | null>(null);
@@ -42,6 +44,23 @@ export function GamePlay({ config, onEnd, onExit }: {
   const [elapsed, setElapsed] = useState(0);
   const poseReady = status.state === 'streaming' || status.state === 'stale';
   const [poseSeen, setPoseSeen] = useState(poseReady);
+  const [musicSilenced, setMusicSilenced] = useState(false);
+  const musicPlayer = useRef<ReturnType<typeof playGameMusic> | null>(null);
+  const playMusic = music && cameraReady && (!info.needsPose || poseReady || poseSeen) && !paused && !graphicsUnavailable;
+
+  useEffect(() => EventBus.on('game:music-silence', setMusicSilenced), []);
+  useEffect(() => {
+    if (!playMusic) return;
+    const player = playGameMusic(config.game);
+    musicPlayer.current = player;
+    return () => {
+      player.stop();
+      musicPlayer.current = null;
+    };
+  }, [config.game, playMusic]);
+  useEffect(() => {
+    if (playMusic) musicPlayer.current?.setSilenced(musicSilenced);
+  }, [config.game, musicSilenced, playMusic]);
 
   useEffect(() => {
     const sync = () => setFullscreen(document.fullscreenElement === gameSurface.current);
@@ -151,11 +170,11 @@ export function GamePlay({ config, onEnd, onExit }: {
           }}
           onPause={(reason) => {
             setPaused(reason);
-            if (reason === 'camera') speak(PAUSE_TEXT.camera);
+            if (reason === 'camera') speak(PAUSE_TEXT.camera, { duckMusic: true });
           }}
           onResume={() => {
             setPaused(null);
-            if (info.needsPostureCamera) speak('已恢復，請繼續');
+            if (info.needsPostureCamera) speak('已恢復，請繼續', { duckMusic: true });
           }}
           onStatus={setMessage}
           onPerformance={setPerformance}

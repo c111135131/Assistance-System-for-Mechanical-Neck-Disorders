@@ -27,6 +27,8 @@ function SettingsMenu() {
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const light = useSettings((s) => s.theme === 'light');
+  const music = useSettings((s) => s.music);
+  const musicVolume = useSettings((s) => s.musicVolume);
   const setSettings = useSettings((s) => s.set);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
@@ -47,8 +49,19 @@ function SettingsMenu() {
         <NavLink to="/settings" onClick={() => setOpen(false)}>設定</NavLink>
         <button type="button" aria-pressed={light} onClick={() => setSettings({ theme: light ? 'dark' : 'light' })}>
           <span>明亮模式</span>
-          <span className="theme-switch" aria-hidden="true" />
+          <span className="app-settings-switch" aria-hidden="true" />
         </button>
+        <button type="button" aria-pressed={music} onClick={() => setSettings({ music: !music })}>
+          <span>背景音樂（BGM）</span>
+          <span className="app-settings-switch" aria-hidden="true" />
+        </button>
+        <label className="app-settings-volume">
+          <span>BGM 音量</span>
+          <span aria-hidden="true">{musicVolume}%</span>
+          <input type="range" min={0} max={100} step={5} value={musicVolume}
+            aria-valuetext={`${musicVolume}%`}
+            onChange={(event) => setSettings({ musicVolume: event.currentTarget.valueAsNumber })} />
+        </label>
       </div>
     </div>
   );

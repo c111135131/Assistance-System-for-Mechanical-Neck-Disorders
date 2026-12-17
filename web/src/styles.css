@@ -239,7 +239,7 @@ input {
   white-space: nowrap;
 }
 
-.theme-switch {
+.app-settings-switch {
   display: flex;
   align-items: center;
   width: 32px;
@@ -248,16 +248,38 @@ input {
   border-radius: 999px;
   background: var(--text-2);
 }
-.theme-switch::before {
+.app-settings-switch::before {
   content: '';
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: var(--surface);
 }
-button[aria-pressed='true'] .theme-switch {
+button[aria-pressed='true'] .app-settings-switch {
   justify-content: flex-end;
   background: var(--primary);
+}
+
+.app-settings-volume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  margin: 4px 8px 0;
+  padding: 8px 4px 4px;
+  border-top: 1px solid var(--border);
+}
+
+.app-settings-volume span:last-of-type {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-settings-volume input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  accent-color: var(--primary);
 }
 
 .main {

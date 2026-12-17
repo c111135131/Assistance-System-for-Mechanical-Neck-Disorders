@@ -6,6 +6,7 @@ interface GameEventMap {
   'game:pause': { reason: PauseReason };
   'game:resume': void;
   'game:status': { message: string };
+  'game:music-silence': boolean;
   'game:end': SessionResult;
 }
 
